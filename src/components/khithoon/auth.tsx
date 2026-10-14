@@ -1,0 +1,162 @@
+import { useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable";
+import { useKhit } from "./provider";
+import { PageHeading } from "./shared";
+import { toast } from "sonner";
+export function Auth({ reset = false }: { reset?: boolean }) {
+  const { t, user, reload } = useKhit();
+  const [mode, setMode] = useState<"signin" | "signup" | "forgot">("signin");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setMessage("");
+    let error;
+    if (reset) {
+      ({ error } = await supabase.auth.updateUser({ password }));
+      if (!error) setMessage("Password updated. You can now sign in.");
+    } else if (mode === "signin") {
+      ({ error } = await supabase.auth.signInWithPassword({ email, password }));
+      if (!error) {
+        await reload();
+        setMessage("Signed in successfully.");
+      }
+    } else if (mode === "signup") {
+      const r = await supabase.auth.signUp({
+        email,
+        password,
+        options: { emailRedirectTo: window.location.origin + "/auth" },
+      });
+      error = r.error;
+      if (!error) setMessage("Check your email to confirm your account.");
+    } else {
+      ({ error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + "/reset-password",
+      }));
+      if (!error) setMessage("Check your email for a reset link.");
+    }
+    if (error) setMessage(error.message);
+    setBusy(false);
+  }
+  return (
+    <div className="page-content auth-page">
+      <PageHeading
+        eyebrow="WELCOME TO KHITHOON"
+        title={
+          reset
+            ? t("A fresh start.", "เริ่มต้นใหม่")
+            : user
+              ? t("Your investing account.", "บัญชีลงทุนของคุณ")
+              : t("Your next chapter.", "บทต่อไปของคุณ")
+        }
+        description={t("Move Fast. Stay Ahead.", "ก้าวไว ไปให้เหนือกว่า")}
+      />
+      {user && !reset ? (
+        <div className="auth-form">
+          <h2>{t("You’re signed in.", "เข้าสู่ระบบแล้ว")}</h2>
+          <p>{user.email}</p>
+          <Button asChild>
+            <Link to="/portfolio">{t("View portfolio", "ดูพอร์ต")}</Link>
+          </Button>
+          <Button
+            variant="outline"
+            onClick={async () => {
+              await supabase.auth.signOut();
+              await reload();
+            }}
+          >
+            {t("Sign out", "ออกจากระบบ")}
+          </Button>
+        </div>
+      ) : (
+        <form className="auth-form" onSubmit={submit}>
+          {!reset && (
+            <div className="segment">
+              <Button
+                type="button"
+                variant={mode === "signin" ? "default" : "ghost"}
+                onClick={() => setMode("signin")}
+              >
+                {t("Sign in", "เข้าสู่ระบบ")}
+              </Button>
+              <Button
+                type="button"
+                variant={mode === "signup" ? "default" : "ghost"}
+                onClick={() => setMode("signup")}
+              >
+                {t("Create account", "สร้างบัญชี")}
+              </Button>
+            </div>
+          )}
+          {!reset && (
+            <label className="form-label">
+              {t("Email", "อีเมล")}
+              <input
+                type="email"
+                required
+                value={email}
+                autoComplete="email"
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </label>
+          )}
+          {(reset || mode !== "forgot") && (
+            <label className="form-label">
+              {t("Password", "รหัสผ่าน")}
+              <input
+                type="password"
+                required
+                minLength={8}
+                autoComplete={mode === "signup" || reset ? "new-password" : "current-password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </label>
+          )}
+          <Button disabled={busy} type="submit">
+            {busy
+              ? t("Please wait…", "กรุณารอสักครู่")
+              : reset
+                ? t("Set new password", "ตั้งรหัสผ่านใหม่")
+                : mode === "signup"
+                  ? t("Create account", "สร้างบัญชี")
+                  : mode === "forgot"
+                    ? t("Send reset link", "ส่งลิงก์รีเซ็ต")
+                    : t("Sign in", "เข้าสู่ระบบ")}
+          </Button>
+          {message && (
+            <p role="status" className="auth-message">
+              {message}
+            </p>
+          )}
+          {!reset && (
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={async () => {
+                  const r = await lovable.auth.signInWithOAuth("google", {
+                    redirect_uri: window.location.origin + "/auth",
+                  });
+                  if (r.error) toast.error(r.error.message);
+                  else if (!r.redirected) await reload();
+                }}
+              >
+                G · {t("Continue with Google", "ดำเนินการต่อด้วย Google")}
+              </Button>
+              <Button type="button" variant="link" onClick={() => setMode("forgot")}>
+                {t("Forgot password?", "ลืมรหัสผ่าน?")}
+              </Button>
+            </>
+          )}
+        </form>
+      )}
+    </div>
+  );
+}

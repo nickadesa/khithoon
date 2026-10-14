@@ -1,0 +1,11 @@
+CREATE TABLE public.watchlist (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL, symbol text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), UNIQUE(user_id,symbol));
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.watchlist TO authenticated;
+GRANT ALL ON public.watchlist TO service_role;
+ALTER TABLE public.watchlist ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Own watchlist" ON public.watchlist FOR ALL TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+CREATE TABLE public.paper_orders (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL, symbol text NOT NULL, quantity numeric NOT NULL CHECK (quantity > 0), price numeric NOT NULL CHECK (price > 0), currency text NOT NULL DEFAULT 'USD' CHECK (currency IN ('USD','THB')), side text NOT NULL DEFAULT 'buy' CHECK (side IN ('buy','sell')), created_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT, INSERT ON public.paper_orders TO authenticated;
+GRANT ALL ON public.paper_orders TO service_role;
+ALTER TABLE public.paper_orders ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Read own paper orders" ON public.paper_orders FOR SELECT TO authenticated USING (auth.uid() = user_id);
+CREATE POLICY "Insert own paper orders" ON public.paper_orders FOR INSERT TO authenticated WITH CHECK (auth.uid() = user_id);

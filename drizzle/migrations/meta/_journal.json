@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1792002079660,
+      "tag": "0000_khithoon_watchlist_paper_orders",
+      "breakpoints": true
+    }
+  ]
+}

@@ -8,3 +8,8 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- KhitHoon uses TanStack file routes with a shared shell and bilingual context; keeps each content page shareable and navigation consistent.
+- Stock reference data is browser-safe; live quotes go through a public server function and a shared Query cache so private provider credentials never reach the browser.
+- Watchlists and paper orders use Cloud tables with user-scoped RLS; accounts own their data and paper investing never places real brokerage orders.
+- Unconfigured live quotes display unavailable values, and illustrative charts and ratios are explicitly labeled; never imply static examples are current prices.
