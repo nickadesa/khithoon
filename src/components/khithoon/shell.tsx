@@ -12,8 +12,10 @@ import {
   Bell,
   Globe,
   PanelLeftClose,
+  Ellipsis,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle, SheetClose } from "@/components/ui/sheet";
 import { useKhit } from "./provider";
 import logo from "@/assets/khithoon-logo.png";
 const navigation = [
@@ -125,7 +127,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
       <nav className="bottom-nav">
         {navigation
-          .filter((n) => n.to !== "/brokers")
+          .filter((n) => n.to === "/" || n.to === "/screener" || n.to === "/portfolio")
           .map((n) => (
             <Link key={n.to} to={n.to} className={path === n.to ? "active" : ""}>
               <n.icon size={21} />
@@ -133,18 +135,39 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 {t(
                   n.en === "Stock screener"
                     ? "Discover"
-                    : n.en === "Wallet & account"
-                      ? "Wallet"
-                      : n.en === "Learn to invest"
-                        ? "Learn"
-                        : n.en === "My portfolio"
-                          ? "Portfolio"
-                          : n.en,
+                    : n.en === "My portfolio"
+                      ? "Portfolio"
+                      : n.en,
                   n.th,
                 )}
               </span>
             </Link>
           ))}
+        <Sheet>
+          <SheetTrigger asChild>
+            <Button variant="ghost" className={`bottom-more ${["/brokers", "/learn", "/wallet", "/pricing"].some((to) => path.startsWith(to)) ? "active" : ""}`}>
+              <Ellipsis size={21} />
+              <span>{t("More", "เพิ่มเติม")}</span>
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="bottom" aria-describedby={undefined} className="pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
+            <SheetHeader><SheetTitle>{t("More", "เพิ่มเติม")}</SheetTitle></SheetHeader>
+            <nav className="mt-5 flex flex-col gap-2">
+              {navigation.filter((n) => n.to === "/brokers" || n.to === "/learn" || n.to === "/wallet").map((n) => (
+                <SheetClose asChild key={n.to}>
+                  <Button asChild variant="ghost" className="h-12 justify-start gap-3">
+                    <Link to={n.to}><n.icon size={20} /><span>{t(n.en, n.th)}</span><ChevronRight className="ml-auto" size={16} /></Link>
+                  </Button>
+                </SheetClose>
+              ))}
+              <SheetClose asChild>
+                <Button asChild variant="ghost" className="h-12 justify-start gap-3">
+                  <Link to="/pricing"><Sparkles size={20} /><span>{t("Premium", "Premium")}</span><ChevronRight className="ml-auto" size={16} /></Link>
+                </Button>
+              </SheetClose>
+            </nav>
+          </SheetContent>
+        </Sheet>
       </nav>
     </div>
   );
