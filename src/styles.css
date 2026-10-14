@@ -1647,7 +1647,7 @@ select:focus {
   }
   .bottom-nav {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     position: fixed;
     bottom: 0;
     left: 0;
@@ -1658,15 +1658,20 @@ select:focus {
     backdrop-filter: blur(16px);
     padding: 12px 8px calc(12px + env(safe-area-inset-bottom));
   }
-  .bottom-nav a {
+  .bottom-nav > a,
+  .bottom-nav .bottom-more {
     display: flex;
     align-items: center;
     flex-direction: column;
     gap: 6px;
     color: var(--muted-foreground);
-    font-size: 8px;
+    font-size: 10px;
+    height: 42px;
+    padding: 0;
+    line-height: 1.25;
   }
-  .bottom-nav a.active {
+  .bottom-nav > a.active,
+  .bottom-nav .bottom-more.active {
     color: var(--primary);
     font-weight: 500;
   }
