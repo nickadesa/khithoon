@@ -100,8 +100,8 @@ export function advancedFilter(list: Stock[], a: Advanced) {
   });
   const key: Record<string, (s: Stock) => number> = {
     cap: (s) => -s.cap, pe: (s) => s.pe, yield: (s) => -s.yield, rsi: (s) => s.rsi,
-    growth: (s) => -metrics[s.symbol].revGrowth, ytd: (s) => -metrics[s.symbol].ytd,
-    roe: (s) => -metrics[s.symbol].roe, chg1d: (s) => -metrics[s.symbol].chg1d,
+    growth: (s) => -(metrics[s.symbol]?.revGrowth ?? 0), ytd: (s) => -(metrics[s.symbol]?.ytd ?? 0),
+    roe: (s) => -(metrics[s.symbol]?.roe ?? 0), chg1d: (s) => -(metrics[s.symbol]?.chg1d ?? 0),
   };
   const k = key[a.sort] ?? ((s: Stock) => -s.cap);
   return [...out].sort((p, q) => k(p) - k(q));

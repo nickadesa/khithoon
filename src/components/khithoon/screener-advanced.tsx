@@ -194,6 +194,7 @@ export function Results({ list, view }: { list: Stock[]; view: string }) {
         <tbody>
           {list.map((s) => {
             const x = metrics[s.symbol];
+            if (!x) return null;
             return (
               <tr key={s.symbol}>
                 <td>
