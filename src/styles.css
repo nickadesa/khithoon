@@ -1852,3 +1852,5 @@ select:focus {
 .screen-table td a span { font-size: 0.7rem; color: var(--color-muted-foreground); }
 .screen-table .up { color: var(--color-primary); font-weight: 600; }
 .screen-table .down { color: var(--color-destructive); font-weight: 600; }
+.filter-panel .filter-group, .filter-panel .data-note, .filter-panel .premium-filter { grid-column: 1 / -1; }
+.check-row input { width: 1.1rem !important; height: 1.1rem; min-height: 0 !important; padding: 0 !important; accent-color: var(--color-primary); }
