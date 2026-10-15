@@ -103,7 +103,7 @@ export function advancedFilter(list: Stock[], a: Advanced) {
     growth: (s) => -metrics[s.symbol].revGrowth, ytd: (s) => -metrics[s.symbol].ytd,
     roe: (s) => -metrics[s.symbol].roe, chg1d: (s) => -metrics[s.symbol].chg1d,
   };
-  const k = key[a.sort] ?? key.cap;
+  const k = key[a.sort] ?? ((s: Stock) => -s.cap);
   return [...out].sort((p, q) => k(p) - k(q));
 }
 

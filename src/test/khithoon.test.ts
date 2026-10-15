@@ -27,6 +27,6 @@ describe("Advanced screening", () => {
     expect(r.map((s) => s.symbol)).toContain("KO");
   });
   it("sorts by highest dividend", () => {
-    expect(advancedFilter(stocks, { ...defaultAdvanced, sort: "yield" })[0].symbol).toBe("KBANK");
+    expect(advancedFilter(stocks, { ...defaultAdvanced, sort: "yield" })[0]?.symbol).toBe("KBANK");
   });
 });
