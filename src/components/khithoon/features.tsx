@@ -22,6 +22,8 @@ import { stocks, articles, filterStocks } from "@/lib/khithoon/data";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useMarket } from "@/lib/khithoon/market";
+import { advancedFilter, defaultAdvanced, activeCount, type Advanced } from "@/lib/khithoon/screener";
+import { AdvancedFilters, PresetChips, ActiveChips, ResultsToolbar, Results } from "./screener-advanced";
 export function Screener({
   filters,
 }: {
@@ -31,13 +33,12 @@ export function Screener({
   const navigate = useNavigate({ from: "/screener" });
   const update = (patch: Partial<typeof filters>) =>
     void navigate({ search: (prev) => ({ ...prev, ...patch }) });
-  const results = filterStocks(
-    stocks,
-    filters.market,
-    filters.q,
-    filters.sector,
-    filters.pe,
-    filters.yield,
+  const [adv, setAdv] = useState<Advanced>(defaultAdvanced);
+  const [view, setView] = useState("card");
+  const patchAdv = (p: Partial<Advanced>) => setAdv((a) => ({ ...a, ...p }));
+  const results = advancedFilter(
+    filterStocks(stocks, filters.market, filters.q, filters.sector, filters.pe, filters.yield),
+    adv,
   );
   return (
     <div className="page-content">
@@ -90,6 +91,7 @@ export function Screener({
                 "Consumer",
                 "Financials",
                 "Energy",
+                "Healthcare",
               ].map((s) => (
                 <option key={s}>{s}</option>
               ))}
@@ -115,6 +117,7 @@ export function Screener({
               onChange={(e) => update({ yield: Number(e.target.value) })}
             />
           </label>
+          <AdvancedFilters a={adv} set={patchAdv} />
           <p className="data-note">
             {t(
               "Ratios are illustrative, not current market values.",
@@ -123,29 +126,31 @@ export function Screener({
           </p>
           <Button
             variant="ghost"
-            onClick={() => update({ q: "", sector: "All sectors", pe: 100, yield: 0 })}
+            onClick={() => {
+              update({ q: "", sector: "All sectors", pe: 100, yield: 0 });
+              setAdv(defaultAdvanced);
+            }}
           >
             {t("Reset filters", "ล้างตัวกรอง")}
           </Button>
           <Link to="/pricing" className="premium-filter">
             <Lock size={17} />
-            {t("Advanced filters & saved screens", "ตัวกรองขั้นสูงและบันทึกการค้นหา")}
+            {t("Saved screens & alerts", "บันทึกการค้นหาและแจ้งเตือน")}
             <span>Premium</span>
           </Link>
         </aside>
-        <div>
+        <div className="screener-results">
+          <PresetChips a={adv} set={setAdv} />
+          <ActiveChips a={adv} set={patchAdv} />
           <SectionHeading
-            title={`${results.length} ${t("companies", "บริษัท")}`}
+            title={`${results.length} ${t("companies", "บริษัท")}${activeCount(adv) ? ` · ${activeCount(adv)} ${t("filters", "ตัวกรอง")}` : ""}`}
             sub={t(
               "Research candidates, not buy recommendations.",
               "หุ้นเพื่อศึกษาข้อมูล ไม่ใช่คำแนะนำซื้อ",
             )}
           />
-          <div className="stock-grid">
-            {results.map((s) => (
-              <StockCard stock={s} key={s.symbol} />
-            ))}
-          </div>
+          <ResultsToolbar a={adv} set={patchAdv} view={view} setView={setView} />
+          <Results list={results} view={view} />
           {!results.length && (
             <div className="empty-state">
               <Search />
