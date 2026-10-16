@@ -14,6 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_ranking_job: {
+        Row: {
+          id: string
+          lease_until: string | null
+          paused: boolean
+          reason: string | null
+          status_code: number | null
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          lease_until?: string | null
+          paused?: boolean
+          reason?: string | null
+          status_code?: number | null
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          lease_until?: string | null
+          paused?: boolean
+          reason?: string | null
+          status_code?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      ai_ranking_snapshots: {
+        Row: {
+          analyzed_at: string
+          data: Json
+          id: string
+          period: string
+          period_start: string
+        }
+        Insert: {
+          analyzed_at?: string
+          data: Json
+          id?: string
+          period: string
+          period_start: string
+        }
+        Update: {
+          analyzed_at?: string
+          data?: Json
+          id?: string
+          period?: string
+          period_start?: string
+        }
+        Relationships: []
+      }
       paper_orders: {
         Row: {
           created_at: string
@@ -73,7 +124,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      acquire_ai_ranking_lease: { Args: never; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
