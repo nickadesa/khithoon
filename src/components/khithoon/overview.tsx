@@ -8,6 +8,7 @@ import {
   ChevronRight,
   ShieldCheck,
   MoveUpRight,
+  Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useKhit } from "./provider";
@@ -41,6 +42,7 @@ export function Overview() {
           </span>
         </span>
       </div>
+      <div className="ai-overview-link"><div><Sparkles size={19} /><span><strong>AI Top Picks</strong><small>{t("US stocks & ETFs · Daily / Weekly / Monthly", "หุ้นและ ETF สหรัฐฯ · รายวัน / สัปดาห์ / เดือน")}</small></span></div><Button asChild variant="ghost"><Link to="/ai-top-picks">{t("View rankings", "ดูอันดับ")}<ArrowUpRight size={17} /></Link></Button></div>
       <section className="market-hero">
         <img
           src={bull}

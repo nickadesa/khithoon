@@ -14,3 +14,6 @@
 - Stock reference data is browser-safe; live quotes go through a public server function and a shared Query cache so private provider credentials never reach the browser.
 - Watchlists and paper orders use Cloud tables with user-scoped RLS; accounts own their data and paper investing never places real brokerage orders.
 - Unconfigured live quotes display unavailable values, and illustrative charts and ratios are explicitly labeled; never imply static examples are current prices.
+
+- AI rankings are immutable public snapshots generated only by a cron-authenticated bounded job with a database lease and persisted terminal pause; page visits only read cached research to avoid duplicate AI charges.
+- AI scores use code-calculated weighted qualitative dimensions; upside requires a verified target and dated quote, preventing invented return forecasts when evidence is missing.

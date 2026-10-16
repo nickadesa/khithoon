@@ -35,7 +35,7 @@ export async function generateRanking(period: Period, signal?: AbortSignal) {
     const inputs = [];
     // Sequential requests stay within the market provider's shared rate budget.
     for (const item of universe) {
-      const response = await fetch(`https://api.twelvedata.com/quote?symbol=${item.symbol}&apikey=${encodeURIComponent(marketKey)}`, { signal });
+      const response = await fetch(`https://api.twelvedata.com/quote?symbol=${item.symbol}&apikey=${encodeURIComponent(marketKey)}`, { ...(signal ? { signal } : {}) });
       const q = await response.json() as { close?: string; datetime?: string; percent_change?: string; message?: string; status?: string };
       const price = Number(q.close);
       inputs.push({ ...item, price: response.ok && q.status !== 'error' && Number.isFinite(price) && price > 0 ? price : null, priceDate: q.datetime || '', change: q.percent_change ?? null });
@@ -44,7 +44,7 @@ export async function generateRanking(period: Period, signal?: AbortSignal) {
     const provider = createOpenAI({ baseURL: 'https://ai.gateway.lovable.dev/v1', apiKey, headers: { 'Lovable-API-Key': apiKey, 'X-Lovable-AIG-SDK': 'vercel-ai-sdk' }, fetch: run.fetch });
     let upstreamError: unknown;
     const result = streamText({
-      model: provider.responses('openai/gpt-6-astra'), maxRetries: 0, abortSignal: signal,
+      model: provider.responses('openai/gpt-6-astra'), maxRetries: 0, ...(signal ? { abortSignal: signal } : {}),
       output: Output.object({ schema }),
       providerOptions: { openai: { forceReasoning: true, reasoningEffort: 'low', reasoningSummary: 'auto', store: false, include: ['reasoning.encrypted_content'] } },
       system: 'You are a cautious investment research analyst for Thai investors. Use only supplied market observations and general business knowledge. Never invent current fundamentals, news, forecasts, fair values or target prices. This is a limited-universe qualitative research shortlist, not personalized advice or a probability of returns. Give exactly five distinct US stock/ETF symbols from the supplied universe. Score each dimension 0-100: business quality 35%, valuation evidence 25%, momentum evidence 20%, resilience 20%. Missing valuation/technical evidence must reduce dimension score and confidence, not be guessed. Confidence 0-100 is subjective evidence strength, not probability. Reasons and cautions must be concise Thai, at most two sentences each. Risk levels are relative, not guarantees. Explain missing evidence in caution. Do not claim daily/weekly/monthly returns. Daily/weekly/monthly are snapshot frequencies, not forecast horizons.',
