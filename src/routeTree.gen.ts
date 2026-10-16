@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AiTopPicksRouteImport } from './routes/ai-top-picks'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BrokersRouteImport } from './routes/brokers'
 import { Route as LearnRouteImport } from './routes/learn'
@@ -21,10 +22,16 @@ import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as LearnIndexRouteImport } from './routes/learn.index'
 import { Route as LearnIdRouteImport } from './routes/learn.$id'
 import { Route as StocksSymbolRouteImport } from './routes/stocks.$symbol'
+import { Route as ApiPublicAiRankingsRouteImport } from './routes/api/public/ai-rankings'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AiTopPicksRoute = AiTopPicksRouteImport.update({
+  id: '/ai-top-picks',
+  path: '/ai-top-picks',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -82,9 +89,15 @@ const StocksSymbolRoute = StocksSymbolRouteImport.update({
   path: '/stocks/$symbol',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAiRankingsRoute = ApiPublicAiRankingsRouteImport.update({
+  id: '/api/public/ai-rankings',
+  path: '/api/public/ai-rankings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/ai-top-picks': typeof AiTopPicksRoute
   '/auth': typeof AuthRoute
   '/brokers': typeof BrokersRoute
   '/learn': typeof LearnRouteWithChildren
@@ -96,9 +109,11 @@ export interface FileRoutesByFullPath {
   '/learn/$id': typeof LearnIdRoute
   '/stocks/$symbol': typeof StocksSymbolRoute
   '/learn/': typeof LearnIndexRoute
+  '/api/public/ai-rankings': typeof ApiPublicAiRankingsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/ai-top-picks': typeof AiTopPicksRoute
   '/auth': typeof AuthRoute
   '/brokers': typeof BrokersRoute
   '/portfolio': typeof PortfolioRoute
@@ -109,10 +124,12 @@ export interface FileRoutesByTo {
   '/learn/$id': typeof LearnIdRoute
   '/stocks/$symbol': typeof StocksSymbolRoute
   '/learn': typeof LearnIndexRoute
+  '/api/public/ai-rankings': typeof ApiPublicAiRankingsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/ai-top-picks': typeof AiTopPicksRoute
   '/auth': typeof AuthRoute
   '/brokers': typeof BrokersRoute
   '/learn': typeof LearnRouteWithChildren
@@ -124,11 +141,13 @@ export interface FileRoutesById {
   '/learn/$id': typeof LearnIdRoute
   '/stocks/$symbol': typeof StocksSymbolRoute
   '/learn/': typeof LearnIndexRoute
+  '/api/public/ai-rankings': typeof ApiPublicAiRankingsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/ai-top-picks'
     | '/auth'
     | '/brokers'
     | '/learn'
@@ -140,9 +159,11 @@ export interface FileRouteTypes {
     | '/learn/$id'
     | '/stocks/$symbol'
     | '/learn/'
+    | '/api/public/ai-rankings'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/ai-top-picks'
     | '/auth'
     | '/brokers'
     | '/portfolio'
@@ -153,9 +174,11 @@ export interface FileRouteTypes {
     | '/learn/$id'
     | '/stocks/$symbol'
     | '/learn'
+    | '/api/public/ai-rankings'
   id:
     | '__root__'
     | '/'
+    | '/ai-top-picks'
     | '/auth'
     | '/brokers'
     | '/learn'
@@ -167,10 +190,12 @@ export interface FileRouteTypes {
     | '/learn/$id'
     | '/stocks/$symbol'
     | '/learn/'
+    | '/api/public/ai-rankings'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AiTopPicksRoute: typeof AiTopPicksRoute
   AuthRoute: typeof AuthRoute
   BrokersRoute: typeof BrokersRoute
   LearnRoute: typeof LearnRouteWithChildren
@@ -180,6 +205,7 @@ export interface RootRouteChildren {
   ScreenerRoute: typeof ScreenerRoute
   WalletRoute: typeof WalletRoute
   StocksSymbolRoute: typeof StocksSymbolRoute
+  ApiPublicAiRankingsRoute: typeof ApiPublicAiRankingsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -189,6 +215,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ai-top-picks': {
+      id: '/ai-top-picks'
+      path: '/ai-top-picks'
+      fullPath: '/ai-top-picks'
+      preLoaderRoute: typeof AiTopPicksRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -268,6 +301,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StocksSymbolRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/ai-rankings': {
+      id: '/api/public/ai-rankings'
+      path: '/api/public/ai-rankings'
+      fullPath: '/api/public/ai-rankings'
+      preLoaderRoute: typeof ApiPublicAiRankingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -285,6 +325,7 @@ const LearnRouteWithChildren = LearnRoute._addFileChildren(LearnRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AiTopPicksRoute: AiTopPicksRoute,
   AuthRoute: AuthRoute,
   BrokersRoute: BrokersRoute,
   LearnRoute: LearnRouteWithChildren,
@@ -294,6 +335,7 @@ const rootRouteChildren: RootRouteChildren = {
   ScreenerRoute: ScreenerRoute,
   WalletRoute: WalletRoute,
   StocksSymbolRoute: StocksSymbolRoute,
+  ApiPublicAiRankingsRoute: ApiPublicAiRankingsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
