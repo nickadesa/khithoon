@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start';
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from '@/integrations/supabase/types';
 import type { RankingSnapshot } from './ai-ranking';
+import { periodStart } from './ai-ranking';
 export const getRankings = createServerFn({ method: 'GET' }).handler(async (): Promise<RankingSnapshot[]> => {
   const url = process.env['SUPABASE_URL'];
   const key = process.env['SUPABASE_PUBLISHABLE_KEY'];
@@ -13,5 +14,5 @@ export const getRankings = createServerFn({ method: 'GET' }).handler(async (): P
   } } });
   const { data, error } = await db.from('ai_ranking_snapshots').select('period,period_start,analyzed_at,data').order('analyzed_at', { ascending: false }).limit(30);
   if (error) throw new Error('ไม่สามารถโหลดบทวิเคราะห์ที่บันทึกไว้ได้');
-  return (data || []).map(row => ({ period: row.period as RankingSnapshot['period'], periodStart: row.period_start, analyzedAt: row.analyzed_at, ...(row.data as { picks: RankingSnapshot['picks']; basis: string }) }));
+  return (data || []).map(row => ({ period: row.period as RankingSnapshot['period'], periodStart: row.period_start, currentPeriodStart: periodStart(row.period as RankingSnapshot['period']), analyzedAt: row.analyzed_at, ...(row.data as { picks: RankingSnapshot['picks']; basis: string }) }));
 });

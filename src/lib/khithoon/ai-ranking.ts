@@ -6,12 +6,14 @@ export type RankedPick = {
   target: number | null; upside: number | null;
   quality: number; value: number; momentum: number; resilience: number;
 };
-export type RankingSnapshot = { period: Period; periodStart: string; analyzedAt: string; picks: RankedPick[]; basis: string; };
+export type RankingSnapshot = { period: Period; periodStart: string; currentPeriodStart: string; analyzedAt: string; picks: RankedPick[]; basis: string; };
 export function periodStart(period: Period, now = new Date()) {
-  const date = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Bangkok' }));
-  if (period === 'monthly') date.setDate(1);
-  if (period === 'weekly') date.setDate(date.getDate() - (date.getDay() + 6) % 7);
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now);
+  const part = (type: string) => parts.find(p => p.type === type)?.value || '';
+  const date = new Date(`${part('year')}-${part('month')}-${part('day')}T00:00:00Z`);
+  if (period === 'monthly') date.setUTCDate(1);
+  if (period === 'weekly') date.setUTCDate(date.getUTCDate() - (date.getUTCDay() + 6) % 7);
+  return date.toISOString().slice(0, 10);
 }
 export function calculateScore(quality: number, value: number, momentum: number, resilience: number) {
   const clamp = (v: number) => Math.min(100, Math.max(0, Number.isFinite(v) ? v : 0));

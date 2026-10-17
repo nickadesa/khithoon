@@ -1,5 +1,5 @@
 # KhitHoon
-- [ ] Add persisted US stock/ETF AI rankings with daily, weekly and monthly snapshots, transparent scores, risk labels and Thai reasons; verify the full viewing flow.
+- [x] Add persisted US stock/ETF AI rankings with daily, weekly and monthly snapshots, transparent scores, risk labels and Thai reasons; verify three real saved snapshots and desktop/mobile viewing.
 - [x] Reduce bottom navigation to main destinations and group secondary pages under More; verify mobile navigation.
 - [x] Save supplied market-data key securely; confirm provider accepts it and returns an AAPL quote.
 - [x] Build branded bilingual app shell and polished market overview.
