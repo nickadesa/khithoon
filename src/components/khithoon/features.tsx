@@ -1,4 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
+import { searchUsSymbols, getLiveQuote, type LiveQuote } from "@/lib/khithoon/search.functions";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   Search,
@@ -18,11 +22,11 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useKhit } from "./provider";
 import { PageHeading, StockCard, Sparkline, SectionHeading } from "./shared";
-import { stocks, articles, filterStocks } from "@/lib/khithoon/data";
+import { stocks, articles, filterStocks, type Stock } from "@/lib/khithoon/data";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useMarket } from "@/lib/khithoon/market";
-import { advancedFilter, defaultAdvanced, activeCount, type Advanced } from "@/lib/khithoon/screener";
+import { advancedFilter, defaultAdvanced, activeCount, metrics, type Advanced } from "@/lib/khithoon/screener";
 import { AdvancedFilters, PresetChips, ActiveChips, ResultsToolbar, Results } from "./screener-advanced";
 export function Screener({
   filters,
@@ -35,159 +39,294 @@ export function Screener({
     void navigate({ search: (prev) => ({ ...prev, ...patch }) });
   const [adv, setAdv] = useState<Advanced>(defaultAdvanced);
   const [view, setView] = useState("card");
+  const [panel, setPanel] = useState(false);
   const patchAdv = (p: Partial<Advanced>) => setAdv((a) => ({ ...a, ...p }));
   const results = advancedFilter(
     filterStocks(stocks, filters.market, filters.q, filters.sector, filters.pe, filters.yield),
     adv,
   );
+  const basicCount =
+    (filters.sector !== "All sectors" ? 1 : 0) + (filters.pe < 100 ? 1 : 0) + (filters.yield > 0 ? 1 : 0);
+  const count = activeCount(adv) + basicCount;
+  const [debounced, setDebounced] = useState(filters.q);
+  useEffect(() => {
+    const id = setTimeout(() => setDebounced(filters.q.trim()), 350);
+    return () => clearTimeout(id);
+  }, [filters.q]);
+  const searchFn = useServerFn(searchUsSymbols);
+  const live = useQuery({
+    queryKey: ["us-symbol-search", debounced.toUpperCase()],
+    queryFn: () => searchFn({ data: { q: debounced } }),
+    enabled: filters.market === "US" && debounced.length >= 1,
+    staleTime: 3600_000,
+  });
+  const localSymbols = new Set(results.map((s) => s.symbol));
+  const liveHits = (live.data?.hits ?? []).filter((h) => !localSymbols.has(h.symbol));
+  const reset = () => {
+    update({ q: "", sector: "All sectors", pe: 100, yield: 0 });
+    setAdv(defaultAdvanced);
+  };
+  const filterBody = (
+    <>
+      <label>
+        {t("Sector", "กลุ่มอุตสาหกรรม")}
+        <select value={filters.sector} onChange={(e) => update({ sector: e.target.value })}>
+          {["All sectors", "Technology", "Communication", "Consumer", "Financials", "Energy", "Healthcare"].map(
+            (s) => (
+              <option key={s}>{s}</option>
+            ),
+          )}
+        </select>
+      </label>
+      <label>
+        P/E {t("maximum", "สูงสุด")}
+        <input
+          type="number"
+          min="0"
+          aria-label="Maximum P/E"
+          value={filters.pe}
+          onChange={(e) => update({ pe: Number(e.target.value) })}
+        />
+      </label>
+      <label>
+        {t("Dividend yield minimum (%)", "ผลตอบแทนเงินปันผลขั้นต่ำ (%)")}
+        <input
+          type="number"
+          min="0"
+          step="0.1"
+          value={filters.yield}
+          onChange={(e) => update({ yield: Number(e.target.value) })}
+        />
+      </label>
+      <AdvancedFilters a={adv} set={patchAdv} />
+      <p className="data-note">
+        {t("Ratios are illustrative, not current market values.", "อัตราส่วนเป็นตัวอย่าง ไม่ใช่ข้อมูลปัจจุบัน")}
+      </p>
+      <Link to="/pricing" className="premium-filter">
+        <Lock size={17} />
+        {t("Saved screens & alerts", "บันทึกการค้นหาและแจ้งเตือน")}
+        <span>Premium</span>
+      </Link>
+    </>
+  );
   return (
     <div className="page-content">
-      <PageHeading
-        eyebrow="NYSE · NASDAQ · SET"
-        title={t("Find your next investment.", "ค้นหาการลงทุนครั้งต่อไป")}
-        description={t(
-          "A focused view of the companies that matter to you.",
-          "ค้นหาบริษัทที่ตรงกับเป้าหมายของคุณ",
-        )}
-      />
-      <div className="filter-bar">
+      <div className="screener-top">
+        <div>
+          <span className="eyebrow">NYSE · NASDAQ · SET</span>
+          <h1>{t("Find your next investment.", "ค้นหาการลงทุนครั้งต่อไป")}</h1>
+        </div>
         <div className="segment">
-          <Button
-            variant={filters.market === "US" ? "default" : "ghost"}
-            onClick={() => update({ market: "US" })}
-          >
-            🇺🇸 {t("US stocks", "หุ้นสหรัฐฯ")}
+          <Button variant={filters.market === "US" ? "default" : "ghost"} onClick={() => update({ market: "US" })}>
+            🇺🇸 {t("US", "สหรัฐฯ")}
           </Button>
-          <Button
-            variant={filters.market === "TH" ? "default" : "ghost"}
-            onClick={() => update({ market: "TH" })}
-          >
-            🇹🇭 {t("Thai stocks", "หุ้นไทย")}
+          <Button variant={filters.market === "TH" ? "default" : "ghost"} onClick={() => update({ market: "TH" })}>
+            🇹🇭 {t("Thai", "ไทย")}
           </Button>
         </div>
+      </div>
+      <div className="screener-searchrow">
         <div className="search-field">
           <Search size={18} />
           <input
             aria-label="Search stocks"
-            placeholder={t("Search company or ticker", "ค้นหาบริษัทหรือชื่อหุ้น")}
+            placeholder={
+              filters.market === "US"
+                ? t("Search any US stock or ETF", "ค้นหาหุ้น/ETF สหรัฐฯ ได้ทุกตัว")
+                : t("Search company or ticker", "ค้นหาบริษัทหรือชื่อหุ้น")
+            }
             value={filters.q}
             onChange={(e) => update({ q: e.target.value })}
           />
         </div>
+        <Button variant={count ? "default" : "outline"} className="filter-trigger" onClick={() => setPanel(true)}>
+          <SlidersHorizontal />
+          {t("Filters", "ตัวกรอง")}
+          {count > 0 && <span className="filter-count">{count}</span>}
+        </Button>
       </div>
-      <div className="screener-layout">
-        <aside className="filter-panel">
-          <h3>
-            <SlidersHorizontal size={18} />
-            {t("Filters", "ตัวกรอง")}
-          </h3>
-          <label>
-            {t("Sector", "กลุ่มอุตสาหกรรม")}
-            <select value={filters.sector} onChange={(e) => update({ sector: e.target.value })}>
-              {[
-                "All sectors",
-                "Technology",
-                "Communication",
-                "Consumer",
-                "Financials",
-                "Energy",
-                "Healthcare",
-              ].map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            P/E {t("maximum", "สูงสุด")}
-            <input
-              type="number"
-              min="0"
-              aria-label="Maximum P/E"
-              value={filters.pe}
-              onChange={(e) => update({ pe: Number(e.target.value) })}
-            />
-          </label>
-          <label>
-            {t("Dividend yield minimum (%)", "ผลตอบแทนเงินปันผลขั้นต่ำ (%)")}
-            <input
-              type="number"
-              min="0"
-              step="0.1"
-              value={filters.yield}
-              onChange={(e) => update({ yield: Number(e.target.value) })}
-            />
-          </label>
-          <AdvancedFilters a={adv} set={patchAdv} />
-          <p className="data-note">
-            {t(
-              "Ratios are illustrative, not current market values.",
-              "อัตราส่วนเป็นตัวอย่าง ไม่ใช่ข้อมูลปัจจุบัน",
-            )}
-          </p>
-          <Button
-            variant="ghost"
-            onClick={() => {
-              update({ q: "", sector: "All sectors", pe: 100, yield: 0 });
-              setAdv(defaultAdvanced);
-            }}
-          >
-            {t("Reset filters", "ล้างตัวกรอง")}
-          </Button>
-          <Link to="/pricing" className="premium-filter">
-            <Lock size={17} />
-            {t("Saved screens & alerts", "บันทึกการค้นหาและแจ้งเตือน")}
-            <span>Premium</span>
-          </Link>
-        </aside>
-        <div className="screener-results">
-          <PresetChips a={adv} set={setAdv} />
-          <ActiveChips a={adv} set={patchAdv} />
-          <SectionHeading
-            title={`${results.length} ${t("companies", "บริษัท")}${activeCount(adv) ? ` · ${activeCount(adv)} ${t("filters", "ตัวกรอง")}` : ""}`}
-            sub={t(
-              "Research candidates, not buy recommendations.",
-              "หุ้นเพื่อศึกษาข้อมูล ไม่ใช่คำแนะนำซื้อ",
-            )}
-          />
-          <ResultsToolbar a={adv} set={patchAdv} view={view} setView={setView} />
-          <Results list={results} view={view} />
-          {!results.length && (
-            <div className="empty-state">
-              <Search />
-              <h3>{t("No matching companies", "ไม่พบบริษัทที่ตรงกัน")}</h3>
-              <p>{t("Try another search or reset your filters.", "ลองค้นหาใหม่หรือล้างตัวกรอง")}</p>
+      <PresetChips a={adv} set={setAdv} />
+      <ActiveChips a={adv} set={patchAdv} />
+      <div className="screener-results">
+        {filters.market === "US" && debounced.length >= 1 && (
+          <section className="live-search">
+            <div className="live-search-head">
+              <h3>{t("All US stocks & ETFs", "หุ้นและ ETF สหรัฐฯ ทั้งหมด")}</h3>
+              <span>
+                {live.isFetching
+                  ? t("Searching…", "กำลังค้นหา…")
+                  : live.data?.status === "connected"
+                    ? `${liveHits.length} ${t("more results", "ผลลัพธ์เพิ่มเติม")}`
+                    : t("Search unavailable", "ค้นหาไม่ได้ในขณะนี้")}
+              </span>
             </div>
-          )}
-        </div>
+            {liveHits.map((h) => (
+              <Link key={h.symbol} to="/stocks/$symbol" params={{ symbol: h.symbol }} className="live-hit">
+                <span className="live-mark">{h.symbol.slice(0, 1)}</span>
+                <span className="live-name">
+                  <strong>{h.symbol}</strong>
+                  <small>{h.name}</small>
+                </span>
+                <span className="live-tag">{h.type === "ETF" ? "ETF" : h.exchange}</span>
+              </Link>
+            ))}
+          </section>
+        )}
+        <SectionHeading
+          title={`${results.length} ${t("screened companies", "หุ้นที่ผ่านตัวกรอง")}`}
+          sub={t("Research candidates, not buy recommendations.", "หุ้นเพื่อศึกษาข้อมูล ไม่ใช่คำแนะนำซื้อ")}
+        />
+        <ResultsToolbar a={adv} set={patchAdv} view={view} setView={setView} />
+        <Results list={results} view={view} />
+        {!results.length && (
+          <div className="empty-state">
+            <Search />
+            <h3>{t("No matching companies", "ไม่พบบริษัทที่ตรงกัน")}</h3>
+            <p>{t("Try another search or reset your filters.", "ลองค้นหาใหม่หรือล้างตัวกรอง")}</p>
+          </div>
+        )}
       </div>
+      <Sheet open={panel} onOpenChange={setPanel}>
+        <SheetContent side="right" className="filter-sheet">
+          <SheetHeader>
+            <SheetTitle>{t("Filters", "ตัวกรอง")}</SheetTitle>
+            <SheetDescription>
+              {t("Narrow the list with 25+ screening criteria.", "กรองหุ้นด้วยเกณฑ์มากกว่า 25 ข้อ")}
+            </SheetDescription>
+          </SheetHeader>
+          <div className="filter-panel filter-sheet-body">{filterBody}</div>
+          <div className="filter-sheet-actions">
+            <Button variant="ghost" onClick={reset}>
+              {t("Reset", "ล้างทั้งหมด")}
+            </Button>
+            <Button onClick={() => setPanel(false)}>
+              {t("Show", "แสดง")} {results.length} {t("results", "รายการ")}
+            </Button>
+          </div>
+        </SheetContent>
+      </Sheet>
+    </div>
+  );
+}
+function MetricGroups({ s, live }: { s?: Stock; live: LiveQuote | null }) {
+  const { t } = useKhit();
+  const x = s ? metrics[s.symbol] : undefined;
+  const d = (v: number | undefined, suffix = "") => (v === undefined ? "—" : `${v}${suffix}`);
+  const pct = (v: number | undefined) => (v === undefined ? "—" : `${v > 0 ? "+" : ""}${v}%`);
+  const yesNo = (v: boolean | undefined) =>
+    v === undefined ? "—" : v ? t("Above", "อยู่เหนือ") : t("Below", "อยู่ใต้");
+  const offHigh = live && live.high52 ? +((live.price / live.high52 - 1) * 100).toFixed(1) : x?.offHigh;
+  const volRatio = live && live.avgVolume ? +(live.volume / live.avgVolume).toFixed(2) : x?.volRatio;
+  const groups: { title: string; items: [string, string][] }[] = [
+    {
+      title: t("Market & size", "ตลาดและขนาด"),
+      items: [
+        [t("Exchange", "ตลาด"), s?.exchange ?? live?.exchange ?? "—"],
+        [t("Sector", "กลุ่ม"), s?.sector ?? "—"],
+        [t("Market cap", "มูลค่าตลาด"), s ? `$${s.cap}B` : "—"],
+        [t("Fractional shares", "ซื้อเศษหุ้น"), x ? (x.fractional ? t("Yes", "ได้") : t("No", "ไม่ได้")) : "—"],
+      ],
+    },
+    {
+      title: t("Valuation", "การประเมินมูลค่า"),
+      items: [
+        ["P/E", d(s?.pe)],
+        ["Forward P/E", d(x?.fpe)],
+        ["PEG", d(x?.peg)],
+        ["P/B", d(x?.pb)],
+        ["P/S", d(x?.ps)],
+        ["EV/EBITDA", d(x?.evEbitda)],
+      ],
+    },
+    {
+      title: t("Dividends", "เงินปันผล"),
+      items: [
+        [t("Dividend yield", "อัตราปันผล"), d(s?.yield, "%")],
+        [t("Payout ratio", "อัตราจ่ายปันผล"), d(x?.payout, "%")],
+      ],
+    },
+    {
+      title: t("Profitability & health", "กำไรและสุขภาพการเงิน"),
+      items: [
+        ["ROE", d(x?.roe, "%")],
+        [t("Net margin", "อัตรากำไรสุทธิ"), d(x?.margin, "%")],
+        [t("Revenue growth", "รายได้เติบโต"), pct(x?.revGrowth)],
+        ["Debt/Equity", d(x?.de)],
+      ],
+    },
+    {
+      title: t("Technical & momentum", "เทคนิคและโมเมนตัม"),
+      items: [
+        ["RSI (14)", d(s?.rsi)],
+        ["Beta", d(x?.beta)],
+        [t("From 52W high", "ห่างจุดสูงสุด 52W"), d(offHigh, "%")],
+        ["SMA 50", yesNo(x?.sma50)],
+        ["SMA 200", yesNo(x?.sma200)],
+        [t("Relative volume", "วอลุ่มเทียบเฉลี่ย"), d(volRatio, "×")],
+        ["1D", pct(live ? +live.change.toFixed(2) : x?.chg1d)],
+        ["1M", pct(x?.chg1m)],
+        ["YTD", pct(x?.ytd)],
+      ],
+    },
+  ];
+  return (
+    <div className="metric-groups">
+      {groups.map((g) => (
+        <div className="metric-group" key={g.title}>
+          <h4>{g.title}</h4>
+          <div className="ratio-grid">
+            {g.items.map(([l, v]) => (
+              <div key={l}>
+                <span>{l}</span>
+                <strong>{v}</strong>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
 export function StockDetail({ symbol }: { symbol: string }) {
   const { t, user, toggleWatch, watchlist, reload } = useKhit();
   const market = useMarket();
-  const s = stocks.find((s) => s.symbol === symbol);
-  const quote = market.quotes.find(
-    (q) => q.symbol === (s?.market === "TH" ? `${symbol}:SET` : symbol),
-  );
+  const sym = symbol.toUpperCase();
+  const s = stocks.find((s) => s.symbol === sym);
+  const quoteFn = useServerFn(getLiveQuote);
+  const liveQ = useQuery({
+    queryKey: ["live-quote", sym],
+    queryFn: () => quoteFn({ data: { symbol: sym } }),
+    enabled: !s || s.market === "US",
+    staleTime: 60_000,
+    retry: 0,
+  });
+  const live = liveQ.data?.quote ?? null;
+  const cached = market.quotes.find((q) => q.symbol === (s?.market === "TH" ? `${sym}:SET` : sym));
+  const price = live?.price ?? cached?.price;
+  const change = live?.change ?? cached?.change;
+  const when = live?.datetime ?? cached?.datetime;
+  const isUS = s ? s.market === "US" : true;
+  const name = s?.name ?? live?.name ?? sym;
   const [range, setRange] = useState("1M");
   const [open, setOpen] = useState(false);
   const [quantity, setQuantity] = useState("1");
-  const [price, setPrice] = useState("");
+  const [priceIn, setPriceIn] = useState("");
   const [busy, setBusy] = useState(false);
-  if (!s)
+  if (!s && liveQ.isLoading)
+    return <div className="page-content empty-state">{t("Loading…", "กำลังโหลด…")}</div>;
+  if (!s && !live)
     return (
       <div className="page-content empty-state">
-        <h1>Stock not found</h1>
+        <h1>{t("Stock not found", "ไม่พบหุ้นนี้")}</h1>
         <Button asChild>
-          <Link to="/screener">Find stocks</Link>
+          <Link to="/screener">{t("Find stocks", "ค้นหาหุ้น")}</Link>
         </Button>
       </div>
     );
   async function order() {
-    if (!user || !s) return;
+    if (!user) return;
     const q = Number(quantity),
-      p = Number(price);
+      p = Number(priceIn);
     if (q <= 0 || p <= 0 || !Number.isFinite(q * p)) {
       toast.error("Enter a valid quantity and simulated price.");
       return;
@@ -195,13 +334,7 @@ export function StockDetail({ symbol }: { symbol: string }) {
     setBusy(true);
     const { error } = await supabase
       .from("paper_orders")
-      .insert({
-        user_id: user.id,
-        symbol: s.symbol,
-        quantity: q,
-        price: p,
-        currency: s.market === "US" ? "USD" : "THB",
-      });
+      .insert({ user_id: user.id, symbol: sym, quantity: q, price: p, currency: isUS ? "USD" : "THB" });
     setBusy(false);
     if (error) {
       toast.error(error.message);
@@ -217,33 +350,44 @@ export function StockDetail({ symbol }: { symbol: string }) {
         ← {t("All stocks", "หุ้นทั้งหมด")}
       </Link>
       <PageHeading
-        eyebrow={`${s.exchange} · ${s.sector}`}
-        title={`${s.name} / ${s.symbol}`}
-        description={t(
-          "Know the company behind your investment.",
-          "รู้จักบริษัทเบื้องหลังการลงทุนของคุณ",
-        )}
+        eyebrow={`${s?.exchange ?? live?.exchange ?? ""}${s ? ` · ${s.sector}` : ""}`}
+        title={`${name} / ${sym}`}
+        description={t("Know the company behind your investment.", "รู้จักบริษัทเบื้องหลังการลงทุนของคุณ")}
       >
-        <Button variant="outline" onClick={() => void toggleWatch(s.symbol)}>
+        <Button variant="outline" onClick={() => void toggleWatch(sym)}>
           <Star />
-          {watchlist.includes(s.symbol)
-            ? t("Watching", "ติดตามแล้ว")
-            : t("Add to watchlist", "เพิ่มรายการเฝ้าดู")}
+          {watchlist.includes(sym) ? t("Watching", "ติดตามแล้ว") : t("Add to watchlist", "เพิ่มรายการเฝ้าดู")}
         </Button>
       </PageHeading>
       <div className="detail-columns">
         <section>
           <div className="price-heading">
             <h2>
-              {quote ? quote.price.toFixed(2) : "—"}{" "}
-              <small>{s.market === "US" ? "USD" : "THB"}</small>
+              {price !== undefined ? price.toFixed(2) : "—"} <small>{isUS ? "USD" : "THB"}</small>
             </h2>
             <span className="quote-pending">
-              {quote
-                ? `${quote.datetime} · ${quote.change.toFixed(2)}%`
+              {price !== undefined
+                ? `${when} · ${change !== undefined ? `${change > 0 ? "+" : ""}${change.toFixed(2)}%` : ""}`
                 : t("Live provider not connected", "ยังไม่เชื่อมต่อข้อมูลสด")}
             </span>
           </div>
+          {live && (
+            <div className="quote-strip">
+              {[
+                [t("Open", "เปิด"), live.open],
+                [t("High", "สูงสุด"), live.high],
+                [t("Low", "ต่ำสุด"), live.low],
+                [t("Prev close", "ปิดก่อนหน้า"), live.prevClose],
+                ["52W", `${live.low52.toFixed(2)} – ${live.high52.toFixed(2)}`],
+                [t("Volume", "ปริมาณ"), live.volume.toLocaleString()],
+              ].map(([l, v]) => (
+                <div key={String(l)}>
+                  <span>{l}</span>
+                  <strong>{typeof v === "number" ? v.toFixed(2) : v}</strong>
+                </div>
+              ))}
+            </div>
+          )}
           <div className="chart-section">
             <Sparkline large variant={range.length} />
             <div className="chart-labels">
@@ -255,11 +399,7 @@ export function StockDetail({ symbol }: { symbol: string }) {
           </div>
           <div className="range-controls">
             {["1D", "1W", "1M", "3M", "1Y", "ALL"].map((r) => (
-              <Button
-                key={r}
-                variant={range === r ? "default" : "ghost"}
-                onClick={() => setRange(r)}
-              >
+              <Button key={r} variant={range === r ? "default" : "ghost"} onClick={() => setRange(r)}>
                 {r}
               </Button>
             ))}
@@ -270,28 +410,27 @@ export function StockDetail({ symbol }: { symbol: string }) {
               "กราฟตัวอย่าง ข้อมูลราคาย้อนหลังต้องเชื่อมต่อผู้ให้บริการ",
             )}
           </p>
-          <SectionHeading title={t("About the company", "เกี่ยวกับบริษัท")} />
-          <p className="company-description">{s.description}</p>
+          {s && (
+            <>
+              <SectionHeading title={t("About the company", "เกี่ยวกับบริษัท")} />
+              <p className="company-description">{s.description}</p>
+            </>
+          )}
           <SectionHeading
-            title={t("Key ratios", "อัตราส่วนสำคัญ")}
-            sub={t(
-              "Illustrative reference values · not current",
-              "ค่าตัวอย่าง ไม่ใช่ข้อมูลปัจจุบัน",
-            )}
+            title={t("All screening metrics", "ข้อมูลครบทุกตัวกรอง")}
+            sub={
+              s
+                ? t(
+                    "Ratios are illustrative reference values · prices, 52W and volume are live when available",
+                    "อัตราส่วนเป็นค่าตัวอย่าง · ราคา 52 สัปดาห์ และวอลุ่มเป็นข้อมูลจริงเมื่อเชื่อมต่อได้",
+                  )
+                : t(
+                    "Live price data shown · detailed ratios not yet available for this ticker",
+                    "แสดงข้อมูลราคาจริง · อัตราส่วนละเอียดของหุ้นนี้ยังไม่มีข้อมูล",
+                  )
+            }
           />
-          <div className="ratio-grid">
-            {[
-              ["P/E", s.pe],
-              ["Dividend yield", `${s.yield}%`],
-              ["Market cap", `$${s.cap}B`],
-              ["RSI (14)", s.rsi],
-            ].map(([l, v]) => (
-              <div key={l}>
-                <span>{l}</span>
-                <strong>{v}</strong>
-              </div>
-            ))}
-          </div>
+          <MetricGroups s={s} live={live} />
         </section>
         <aside className="trade-panel">
           <span className="eyebrow">{t("YOUR NEXT MOVE", "ก้าวต่อไปของคุณ")}</span>
@@ -308,10 +447,7 @@ export function StockDetail({ symbol }: { symbol: string }) {
               <ArrowUpRight />
             </Link>
           </Button>
-          <Button
-            variant="outline"
-            onClick={() => (user ? setOpen(true) : toast("Sign in to paper invest."))}
-          >
+          <Button variant="outline" onClick={() => (user ? setOpen(true) : toast("Sign in to paper invest."))}>
             {t("Paper invest", "ลงทุนจำลอง")}
           </Button>
           {!user && (
@@ -337,7 +473,7 @@ export function StockDetail({ symbol }: { symbol: string }) {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogTitle>
-            {t("Paper investment", "การลงทุนจำลอง")} · {s.symbol}
+            {t("Paper investment", "การลงทุนจำลอง")} · {sym}
           </DialogTitle>
           <DialogDescription>
             {t(
@@ -356,13 +492,13 @@ export function StockDetail({ symbol }: { symbol: string }) {
             />
           </label>
           <label className="form-label">
-            Simulated price ({s.market === "US" ? "USD" : "THB"})
+            Simulated price ({isUS ? "USD" : "THB"})
             <input
               type="number"
               min="0.01"
               step="0.01"
-              value={price}
-              onChange={(e) => setPrice(e.target.value)}
+              value={priceIn}
+              onChange={(e) => setPriceIn(e.target.value)}
             />
           </label>
           <Button disabled={busy} onClick={() => void order()}>
