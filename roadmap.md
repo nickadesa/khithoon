@@ -2,6 +2,7 @@
 - [x] Screener search finds every US stock/ETF (live symbol search) and opens a detail page for any ticker.
 - [x] Stock detail shows every screener metric, grouped.
 - [x] Filters move into an openable panel so results show without scrolling.
+- [x] AI ranks every US stock + SPY/QQQ in the app (daily done; weekly/monthly blocked by AI credits).
 - [x] Add persisted US stock/ETF AI rankings with daily, weekly and monthly snapshots, transparent scores, risk labels and Thai reasons; verify three real saved snapshots and desktop/mobile viewing.
 - [x] Reduce bottom navigation to main destinations and group secondary pages under More; verify mobile navigation.
 - [x] Save supplied market-data key securely; confirm provider accepts it and returns an AAPL quote.
