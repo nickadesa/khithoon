@@ -5,7 +5,7 @@ import { createLovableAiGatewayRunIdFetch } from './ai-run-id.server.ts';
 import { calculateScore, periodStart, type Period, type RankedPick } from './ai-ranking';
 import { stocks } from './data';
 import { metrics } from './screener';
-export const RANKING_VERSION = 2;
+export const RANKING_VERSION = 3;
 
 const schema = z.object({ picks: z.array(z.object({
   symbol: z.string(), quality: z.number(), value: z.number(), momentum: z.number(), resilience: z.number(),
@@ -42,11 +42,17 @@ export async function generateRanking(period: Period, signal?: AbortSignal) {
     // Sequential requests stay within the market provider's shared rate budget.
     // One batch request; symbols the provider rejects (e.g. rate limit) get a null price instead of a guess.
     type Q = { close?: string; datetime?: string; percent_change?: string; status?: string };
-    let batch: Record<string, Q> = {};
-    try {
-      const response = await fetch(`https://api.twelvedata.com/quote?symbol=${universe.map(u => u.symbol).join(',')}&apikey=${encodeURIComponent(marketKey)}`, { ...(signal ? { signal } : {}) });
-      if (response.ok) batch = await response.json() as Record<string, Q>;
-    } catch { /* Quotes stay unavailable. */ }
+    // Provider allows ~8 quote credits per minute: fetch in chunks of 7, one minute apart.
+    const batch: Record<string, Q> = {};
+    for (let i = 0; i < universe.length; i += 7) {
+      if (i) await new Promise(r => setTimeout(r, 62_000));
+      const chunk = universe.slice(i, i + 7).map(u => u.symbol);
+      try {
+        const response = await fetch(`https://api.twelvedata.com/quote?symbol=${chunk.join(',')}&apikey=${encodeURIComponent(marketKey)}`, { ...(signal ? { signal } : {}) });
+        const json = response.ok ? await response.json() as Record<string, Q> & Q : {};
+        Object.assign(batch, chunk.length === 1 ? { [chunk[0]!]: json } : json);
+      } catch { /* Quotes stay unavailable. */ }
+    }
     for (const item of universe) {
       const q = batch[item.symbol] ?? {};
       const price = Number(q.close);
