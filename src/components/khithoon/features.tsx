@@ -208,7 +208,7 @@ export function Screener({
     </div>
   );
 }
-function MetricGroups({ s, live }: { s?: Stock; live: LiveQuote | null }) {
+function MetricGroups({ s, live }: { s: Stock | undefined; live: LiveQuote | null }) {
   const { t } = useKhit();
   const x = s ? metrics[s.symbol] : undefined;
   const d = (v: number | undefined, suffix = "") => (v === undefined ? "—" : `${v}${suffix}`);

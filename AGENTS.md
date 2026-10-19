@@ -17,3 +17,4 @@
 
 - AI rankings are immutable public snapshots generated only by a cron-authenticated bounded job with a database lease and persisted terminal pause; page visits only read cached research to avoid duplicate AI charges.
 - AI scores use code-calculated weighted qualitative dimensions; upside requires a verified target and dated quote, preventing invented return forecasts when evidence is missing.
+- Any-ticker US search and detail quotes go through public server functions (search.functions.ts); curated sample stocks keep illustrative ratios, other tickers show live price fields only, so ratios are never invented.
