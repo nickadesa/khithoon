@@ -52,7 +52,7 @@ export function StockCard({ stock }: { stock: Stock }) {
   );
   return (
     <article className="stock-card">
-      <div className="flex items-center justify-between">
+      <div className="stock-identity flex min-w-0 items-center justify-between">
         <Link
           to="/stocks/$symbol"
           params={{ symbol: stock.symbol }}
@@ -79,7 +79,7 @@ export function StockCard({ stock }: { stock: Stock }) {
       </div>
       <div className="stock-price">
         <span>{quote ? `${stock.market === "US" ? "$" : "฿"}${quote.price.toFixed(2)}` : "—"}</span>
-        <span className="quote-pending">
+        <span className={`quote-pending stock-change ${quote ? quote.change >= 0 ? "positive" : "negative" : ""}`}>
           {quote
             ? `${quote.change > 0 ? "+" : ""}${quote.change.toFixed(2)}%`
             : t("Awaiting live data", "รอข้อมูลตลาด")}

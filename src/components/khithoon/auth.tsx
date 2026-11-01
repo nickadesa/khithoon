@@ -47,15 +47,15 @@ export function Auth({ reset = false }: { reset?: boolean }) {
   return (
     <div className="page-content auth-page">
       <PageHeading
-        eyebrow="WELCOME TO KHITHOON"
+        eyebrow="KhitHoon account"
         title={
           reset
-            ? t("A fresh start.", "เริ่มต้นใหม่")
+            ? t("Reset password", "เริ่มต้นใหม่")
             : user
-              ? t("Your investing account.", "บัญชีลงทุนของคุณ")
-              : t("Your next chapter.", "บทต่อไปของคุณ")
+              ? t("Your account", "บัญชีลงทุนของคุณ")
+              : t("Sign in to KhitHoon", "เข้าสู่ระบบ KhitHoon")
         }
-        description={t("Move Fast. Stay Ahead.", "ก้าวไว ไปให้เหนือกว่า")}
+        description={t("Portfolio, watchlist and account access", "พอร์ต รายการเฝ้าดู และบัญชีของคุณ")}
       />
       {user && !reset ? (
         <div className="auth-form">

@@ -1,4 +1,5 @@
 # KhitHoon
+- [x] Refine all frontend screens with quiet premium fintech tokens, inset lists, dark balance surfaces, sentence-case copy and 44px controls; verify mobile and desktop navigation.
 - [x] Screener search finds every US stock/ETF (live symbol search) and opens a detail page for any ticker.
 - [x] Stock detail shows every screener metric, grouped.
 - [x] Filters move into an openable panel so results show without scrolling.

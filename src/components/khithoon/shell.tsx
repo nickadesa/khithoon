@@ -36,7 +36,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <Link to="/" className="brand">
           <img src={logo} width={1100} height={215} alt="KhitHoon" />
         </Link>
-        <span className="sidebar-caption">{t("YOUR INVESTING EDGE", "เริ่มต้นการลงทุน")}</span>
+        <span className="sidebar-caption">{t("Investing workspace", "เริ่มต้นการลงทุน")}</span>
         <nav>
           {navigation.map((n) => (
             <Link key={n.to} to={n.to} className={`nav-item ${path === n.to ? "active" : ""}`}>
@@ -50,13 +50,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <span className="premium-icon">
             <Sparkles size={20} />
           </span>
-          <h3>{t("A little more edge.", "ก้าวนำอีกขั้น")}</h3>
+          <h3>{t("Premium research", "ข้อมูลเพิ่มเติม")}</h3>
           <p>
-            {t("Bigger insights. Better decisions.", "ข้อมูลเชิงลึก เพื่อการตัดสินใจที่ดีกว่า")}
+            {t("Plans and research tools", "ข้อมูลเชิงลึก เพื่อการตัดสินใจที่ดีกว่า")}
           </p>
           <Button asChild>
             <Link to="/pricing">
-              {t("Explore Premium", "ดู Premium")}
+              {t("View Premium", "ดู Premium")}
               <ArrowLeftRight size={15} />
             </Link>
           </Button>

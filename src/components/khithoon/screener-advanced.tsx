@@ -12,10 +12,10 @@ function Group({ title, children, open = false }: { title: string; children: Rea
   const [o, setO] = useState(open);
   return (
     <div className="filter-group">
-      <button type="button" className="filter-group-head" onClick={() => setO(!o)} aria-expanded={o}>
+      <Button variant="ghost" type="button" className="filter-group-head" onClick={() => setO(!o)} aria-expanded={o}>
         {title}
-        <ChevronDown size={16} style={{ transform: o ? "rotate(180deg)" : undefined }} />
-      </button>
+        <ChevronDown size={16} className={o ? "rotate-180" : undefined} />
+      </Button>
       {o && <div className="filter-group-body">{children}</div>}
     </div>
   );
@@ -114,10 +114,10 @@ export function PresetChips({ a, set }: { a: Advanced; set: (p: Advanced) => voi
       {presets.map((p) => {
         const on = (Object.keys(p.patch) as (keyof Advanced)[]).every((k) => a[k] === p.patch[k]);
         return (
-          <button key={p.id} type="button" className={`preset-chip${on ? " on" : ""}`}
+          <Button variant="ghost" key={p.id} type="button" className={`preset-chip${on ? " on" : ""}`}
             onClick={() => set(on ? defaultAdvanced : { ...defaultAdvanced, ...p.patch })}>
             {t(p.en, p.th)}
-          </button>
+          </Button>
         );
       })}
     </div>
@@ -133,13 +133,13 @@ export function ActiveChips({ a, set }: { a: Advanced; set: (p: Partial<Advanced
   return (
     <div className="active-chips">
       {keys.map((k) => (
-        <button key={k} type="button" className="active-chip" onClick={() => set({ [k]: defaultAdvanced[k] } as Partial<Advanced>)}>
+        <Button variant="ghost" key={k} type="button" className="active-chip" onClick={() => set({ [k]: defaultAdvanced[k] } as Partial<Advanced>)}>
           {k}: {String(a[k])} <X size={13} />
-        </button>
+        </Button>
       ))}
-      <button type="button" className="active-chip clear" onClick={() => set(defaultAdvanced)}>
+      <Button variant="ghost" type="button" className="active-chip clear" onClick={() => set(defaultAdvanced)}>
         {t("Clear all", "ล้างทั้งหมด")}
-      </button>
+      </Button>
     </div>
   );
 }
