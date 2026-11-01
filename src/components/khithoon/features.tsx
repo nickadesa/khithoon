@@ -114,14 +114,14 @@ export function Screener({
       <div className="screener-top">
         <div>
           <span className="eyebrow">NYSE · NASDAQ · SET</span>
-          <h1>{t("Find your next investment.", "ค้นหาการลงทุนครั้งต่อไป")}</h1>
+          <h1>{t("Stock screener", "ค้นหาหุ้น")}</h1>
         </div>
         <div className="segment">
           <Button variant={filters.market === "US" ? "default" : "ghost"} onClick={() => update({ market: "US" })}>
-            🇺🇸 {t("US", "สหรัฐฯ")}
+            {t("US", "สหรัฐฯ")}
           </Button>
           <Button variant={filters.market === "TH" ? "default" : "ghost"} onClick={() => update({ market: "TH" })}>
-            🇹🇭 {t("Thai", "ไทย")}
+            {t("Thai", "ไทย")}
           </Button>
         </div>
       </div>
@@ -398,7 +398,7 @@ export function StockDetail({ symbol }: { symbol: string }) {
             </div>
           </div>
           <div className="range-controls">
-            {["1D", "1W", "1M", "3M", "1Y", "ALL"].map((r) => (
+            {["1D", "1W", "1M", "3M", "1Y", "All"].map((r) => (
               <Button key={r} variant={range === r ? "default" : "ghost"} onClick={() => setRange(r)}>
                 {r}
               </Button>
@@ -433,7 +433,7 @@ export function StockDetail({ symbol }: { symbol: string }) {
           <MetricGroups s={s} live={live} />
         </section>
         <aside className="trade-panel">
-          <span className="eyebrow">{t("YOUR NEXT MOVE", "ก้าวต่อไปของคุณ")}</span>
+          <span className="eyebrow">{t("Investment options", "ก้าวต่อไปของคุณ")}</span>
           <h3>{t("Research. Then invest.", "ศึกษา ก่อนลงทุน")}</h3>
           <p>
             {t(
@@ -523,8 +523,8 @@ export function Brokers() {
   return (
     <div className="page-content">
       <PageHeading
-        eyebrow={t("A BETTER FIT FOR YOU", "เลือกให้เหมาะกับคุณ")}
-        title={t("Your broker. Your way.", "โบรกเกอร์ของคุณ ในแบบคุณ")}
+        eyebrow={t("Broker comparison", "เลือกให้เหมาะกับคุณ")}
+        title={t("Compare brokers", "เปรียบเทียบโบรกเกอร์")}
         description={t(
           "Compare popular US-stock brokers serving Thai investors.",
           "เปรียบเทียบโบรกเกอร์หุ้นสหรัฐฯ สำหรับนักลงทุนไทย",
@@ -532,8 +532,8 @@ export function Brokers() {
       />
       <div className="broker-intros">
         {[
-          ["Dime!", "A straightforward place to start.", "https://dime.co.th/en/invest/stock-us"],
-          ["Webull", "More tools for your next move.", "https://www.webull.co.th/en/pricing"],
+          ["Dime!", "US stocks and fractional shares", "https://dime.co.th/en/invest/stock-us"],
+          ["Webull", "US stocks and trading tools", "https://www.webull.co.th/en/pricing"],
         ].map(([name, sub, url]) => (
           <article className="broker-card" key={name}>
             <div className="broker-logo">{name}</div>
@@ -584,7 +584,7 @@ export function Learn({ id }: { id?: string }) {
         {a ? (
           <>
             <PageHeading
-              eyebrow={`${a.category} · ${a.minutes} MIN`}
+              eyebrow={`${a.category} · ${a.minutes} min`}
               title={t(a.title, a.thai)}
               description={t(
                 "KhitHoon knowledge · Investing essentials",
@@ -613,8 +613,8 @@ export function Learn({ id }: { id?: string }) {
   return (
     <div className="page-content">
       <PageHeading
-        eyebrow="KHITHOON / KNOWLEDGE"
-        title={t("Knowledge is your edge.", "ความรู้คือความได้เปรียบ")}
+        eyebrow="KhitHoon / Learn"
+        title={t("Learn to invest", "เรียนรู้การลงทุน")}
         description={t(
           "Practical investing guides. No jargon, no noise.",
           "คู่มือการลงทุนที่ใช้ได้จริง ชัดเจน ไม่ซับซ้อน",
@@ -625,7 +625,7 @@ export function Learn({ id }: { id?: string }) {
           <Link to="/learn/$id" params={{ id: a.id }} className="article-card" key={a.id}>
             <div className={`article-art art-${a.art}`}>
               <BookOpen />
-              <span className="art-tag">K / KNOWLEDGE</span>
+              <span className="art-tag">K / Learn</span>
             </div>
             <div className="article-info">
               <span className="eyebrow">{a.category}</span>
@@ -651,8 +651,8 @@ export function Portfolio() {
   return (
     <div className="page-content">
       <PageHeading
-        eyebrow={t("ONE STEP AT A TIME", "ทีละก้าว")}
-        title={t("Your future, in focus.", "มองอนาคตของคุณให้ชัดเจน")}
+        eyebrow={t("Paper investing", "ทีละก้าว")}
+        title={t("Your portfolio", "พอร์ตของคุณ")}
         description={t(
           "Your paper investments and the companies you’re watching.",
           "การลงทุนจำลองและบริษัทที่คุณติดตาม",
@@ -667,7 +667,7 @@ export function Portfolio() {
       </PageHeading>
       <div className="portfolio-summary">
         <div>
-          <span className="eyebrow">{t("PAPER INVESTED CAPITAL", "เงินลงทุนจำลอง")}</span>
+          <span className="eyebrow">{t("Paper invested capital", "เงินลงทุนจำลอง")}</span>
           <h2>${(totals["USD"] || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</h2>
           <p>
             ฿{(totals["THB"] || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })} ·{" "}
@@ -695,7 +695,7 @@ export function Portfolio() {
       {!user ? (
         <div className="empty-state">
           <WalletIcon />
-          <h3>{t("Make it yours.", "สร้างพอร์ตของคุณ")}</h3>
+          <h3>{t("Portfolio account", "สร้างพอร์ตของคุณ")}</h3>
           <p>
             {t(
               "Sign in to save your portfolio and watchlist.",
@@ -748,7 +748,7 @@ export function Portfolio() {
           {!orders.length && (
             <div className="empty-state">
               <ShieldCheck />
-              <h3>{t("Start small. Think long-term.", "เริ่มทีละนิด คิดระยะยาว")}</h3>
+              <h3>{t("No paper investments yet", "ยังไม่มีรายการลงทุนจำลอง")}</h3>
               <p>
                 {t(
                   "Open a stock and choose Paper invest to add your first position.",
@@ -774,8 +774,8 @@ export function Pricing() {
   return (
     <div className="page-content">
       <PageHeading
-        eyebrow="KHITHOON PREMIUM"
-        title={t("A little more edge.", "ก้าวนำอีกขั้น")}
+        eyebrow="KhitHoon Premium"
+        title={t("Plans and pricing", "แพ็กเกจและราคา")}
         description={t(
           "Start with the essentials. Grow into deeper insights.",
           "เริ่มด้วยพื้นฐาน แล้วก้าวสู่ข้อมูลเชิงลึก",
@@ -792,7 +792,7 @@ export function Pricing() {
       <div className="pricing-grid">
         {[false, true].map((premium) => (
           <article className={`pricing-card ${premium ? "featured" : ""}`} key={String(premium)}>
-            <span className="eyebrow">{premium ? "YOUR INVESTING EDGE" : "THE ESSENTIALS"}</span>
+            <span className="eyebrow">{premium ? "Additional research" : "Essential tools"}</span>
             <h2>{premium ? "Premium" : "Free"}</h2>
             <div className="plan-price">{premium ? t("Coming soon", "เร็ว ๆ นี้") : "฿0"}</div>
             <p>
@@ -801,7 +801,7 @@ export function Pricing() {
                     `${annual ? "Yearly" : "Monthly"} pricing to be announced.`,
                     `${annual ? "ราคาแบบรายปี" : "ราคาแบบรายเดือน"} จะแจ้งให้ทราบเร็ว ๆ นี้`,
                   )
-                : t("A great place to begin. Always free.", "เริ่มต้นได้ง่าย ฟรีเสมอ")}
+                : t("Core investing tools at no charge", "เริ่มต้นได้ง่าย ฟรีเสมอ")}
             </p>
             <ul>
               {(premium
@@ -858,7 +858,7 @@ export function Wallet() {
         )}
       />
       <section className="wallet-balance">
-        <span className="eyebrow">{t("REAL MONEY BALANCE", "ยอดเงินจริง")}</span>
+        <span className="eyebrow">{t("Real money balance", "ยอดเงินจริง")}</span>
         <h2>
           $0<span>.00</span>
         </h2>
@@ -910,7 +910,7 @@ export function Wallet() {
       ) : (
         <div className="empty-state">
           <WalletIcon />
-          <h3>{t("A clean slate.", "เริ่มต้นใหม่")}</h3>
+          <h3>{t("No paper activity yet", "เริ่มต้นใหม่")}</h3>
           <p>
             {t("Your paper investment activity will appear here.", "รายการลงทุนจำลองจะแสดงที่นี่")}
           </p>
@@ -922,7 +922,7 @@ export function Wallet() {
           <strong>
             {user ? t("Signed in", "เข้าสู่ระบบแล้ว") : t("Not signed in", "ยังไม่ได้เข้าสู่ระบบ")}
           </strong>
-          <p>{user?.email || t("Save your investing journey.", "บันทึกเส้นทางการลงทุนของคุณ")}</p>
+          <p>{user?.email || t("Sign in to manage your account", "บันทึกเส้นทางการลงทุนของคุณ")}</p>
         </div>
         <Button asChild variant="outline">
           <Link to="/auth">
