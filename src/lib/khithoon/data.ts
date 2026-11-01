@@ -232,8 +232,8 @@ export const stocks: Stock[] = [
 export const articles = [
   {
     id: "first-us-stock",
-    category: "GETTING STARTED",
-    title: "Your first US stock. A world of possibilities.",
+    category: "Getting started",
+    title: "Buying your first US stock",
     thai: "เริ่มต้นหุ้นสหรัฐฯ ตัวแรก เปิดโลกการลงทุน",
     minutes: 5,
     art: "globe",
@@ -245,8 +245,8 @@ export const articles = [
   },
   {
     id: "dca",
-    category: "SMART STRATEGIES",
-    title: "Small steps. Long-term growth.",
+    category: "Investing strategies",
+    title: "Dollar-cost averaging",
     thai: "ลงทุนทีละนิด เติบโตในระยะยาว",
     minutes: 4,
     art: "steps",
@@ -258,8 +258,8 @@ export const articles = [
   },
   {
     id: "risk",
-    category: "INVESTING ESSENTIALS",
-    title: "Build a portfolio that can weather the market.",
+    category: "Investing essentials",
+    title: "Portfolio risk management",
     thai: "สร้างพอร์ตให้พร้อมรับความผันผวน",
     minutes: 6,
     art: "shield",
