@@ -1,52 +1,132 @@
+import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, ArrowRight, ArrowLeftRight, ChevronRight, BookOpen, SlidersHorizontal, ListOrdered } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ChevronRight, ArrowUpRight } from "lucide-react";
 import { useKhit } from "./provider";
-import { SectionHeading, StockCard } from "./shared";
 import { stocks, articles } from "@/lib/khithoon/data";
 import { useMarket } from "@/lib/khithoon/market";
 
+// Market proxies for the economy: ETFs and FX that track rates, commodities and the dollar.
+const pulse = [
+  { symbol: "SPY", en: "S&P 500", th: "S&P 500", group: "equity" },
+  { symbol: "QQQ", en: "Nasdaq 100", th: "Nasdaq 100", group: "equity" },
+  { symbol: "DIA", en: "Dow Jones", th: "ดาวโจนส์", group: "equity" },
+  { symbol: "TLT", en: "US long bonds", th: "พันธบัตรสหรัฐฯ ระยะยาว", group: "rates" },
+  { symbol: "UUP", en: "US dollar", th: "ดอลลาร์สหรัฐฯ", group: "rates" },
+  { symbol: "USD/THB", en: "USD / THB", th: "ดอลลาร์ / บาท", group: "rates" },
+  { symbol: "GLD", en: "Gold", th: "ทองคำ", group: "commodity" },
+  { symbol: "USO", en: "Crude oil", th: "น้ำมันดิบ", group: "commodity" },
+] as const;
+
+const tabs = [
+  { id: "equity", en: "Stocks", th: "หุ้น" },
+  { id: "rates", en: "Rates & FX", th: "ดอกเบี้ยและค่าเงิน" },
+  { id: "commodity", en: "Commodities", th: "สินค้าโภคภัณฑ์" },
+] as const;
+
+const drivers = [
+  { en: "Interest rates", th: "อัตราดอกเบี้ย", noteEn: "Fed policy moves bond yields and growth-stock valuations.", noteTh: "นโยบาย Fed กระทบผลตอบแทนพันธบัตรและมูลค่าหุ้นเติบโต", proxy: "TLT" },
+  { en: "Inflation", th: "เงินเฟ้อ", noteEn: "CPI shapes rate expectations and consumer spending.", noteTh: "ตัวเลข CPI กำหนดทิศทางดอกเบี้ยและการใช้จ่าย", proxy: "GLD" },
+  { en: "Energy", th: "พลังงาน", noteEn: "Oil prices feed into costs for airlines, retail and transport.", noteTh: "ราคาน้ำมันส่งผลต่อต้นทุนสายการบิน ค้าปลีก และขนส่ง", proxy: "USO" },
+  { en: "Baht strength", th: "ค่าเงินบาท", noteEn: "A stronger baht lowers the cost of buying US shares.", noteTh: "บาทแข็งทำให้ซื้อหุ้นสหรัฐฯ ได้ถูกลง", proxy: "USD/THB" },
+] as const;
+
+function fmt(n: number) {
+  return n.toLocaleString(undefined, { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+}
+
 export function Overview() {
-  const { t, user, orders } = useKhit();
+  const { t } = useKhit();
   const market = useMarket();
-  // Purchase capital only: do not imply a current valuation or invent P&L.
-  const usdCapital = orders.filter(o => o.currency === "USD").reduce((sum, o) => sum + o.quantity * o.price, 0);
-  const thbCapital = orders.filter(o => o.currency === "THB").reduce((sum, o) => sum + o.quantity * o.price, 0);
+  const [tab, setTab] = useState<(typeof tabs)[number]["id"]>("equity");
+  const q = (s: string) => market.quotes.find((x) => x.symbol === s);
+  const lead = q("SPY");
+  const today = new Date().toLocaleDateString(t("en-US", "th-TH"), { weekday: "long", day: "numeric", month: "long" });
+
   return (
-    <div className="overview page-content">
-      <header className="overview-header">
-        <div><span className="eyebrow">KhitHoon</span><h1>{t("Investment overview", "ภาพรวมการลงทุน")}</h1><p>{t("US markets, your watchlist and paper investments", "ตลาดสหรัฐฯ รายการเฝ้าดู และการลงทุนจำลอง")}</p></div>
-        <span className="overview-status">{market.status === "connected" ? t("Latest available quotes", "ราคาล่าสุดที่มีข้อมูล") : t("Market data unavailable", "ยังไม่มีข้อมูลตลาด")}</span>
+    <div className="hub page-content">
+      <header className="hub-head rise">
+        <span className="hub-date">{today}</span>
+        <h1>{t("Today in markets", "ตลาดวันนี้")}</h1>
       </header>
-      <section className="balance-overview" aria-label={t("Paper invested capital", "เงินลงทุนจำลอง")}>
-        <div className="balance-heading"><span>{t("Paper invested capital", "เงินลงทุนจำลอง")}</span><span className="paper-pill">{t("Paper account", "บัญชีจำลอง")}</span></div>
-        <h2>${usdCapital.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2})}</h2>
-        <p>฿{thbCapital.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2})} · {t("Thai paper investments", "เงินลงทุนจำลองหุ้นไทย")}</p>
-        <div className="balance-meta"><span className="balance-count">{orders.length} {t("paper orders", "รายการจำลอง")}</span><span>{t("At simulated purchase prices · not current portfolio value", "ตามราคาซื้อจำลอง · ไม่ใช่มูลค่าพอร์ตปัจจุบัน")}</span></div>
-        <div className="balance-actions"><Button asChild><Link to={user ? "/portfolio" : "/auth"}>{user ? t("View portfolio", "ดูพอร์ต") : t("Sign in", "เข้าสู่ระบบ")}<ArrowUpRight /></Link></Button><Button asChild variant="outline" className="balance-secondary"><Link to="/screener">{t("Explore stocks", "สำรวจหุ้น")}<ArrowRight /></Link></Button></div>
+
+      <section className="hub-hero rise" style={{ animationDelay: "60ms" }}>
+        <span className="hub-hero-label">S&P 500 · SPY</span>
+        <div className="hub-hero-value">{lead ? fmt(lead.price) : "—"}</div>
+        <span className={`hub-chip ${lead ? (lead.change >= 0 ? "up" : "down") : ""}`}>
+          {lead ? `${lead.change > 0 ? "+" : ""}${lead.change.toFixed(2)}%` : t("Quote unavailable", "ยังไม่มีราคา")}
+        </span>
+        <p>{lead?.datetime ? t(`Latest available · ${lead.datetime}`, `ข้อมูลล่าสุด · ${lead.datetime}`) : t("Prices appear when the data provider responds.", "ราคาจะแสดงเมื่อผู้ให้บริการข้อมูลตอบกลับ")}</p>
       </section>
-      <div className="market-grid">
-        {[["S&P 500", "SPX"], ["Nasdaq", "IXIC"], ["Dow Jones", "DJI"]].map(([name, symbol]) => {
-          const quote = market.quotes.find(q => q.symbol === symbol);
-          return <article className="market-card" key={symbol}><span className="font-medium text-sm">{name}</span><div className="index-value">{quote?.price.toLocaleString(undefined, {maximumFractionDigits:2}) ?? "—"}<span>{quote ? quote.datetime : t("No quote available", "ยังไม่มีราคา")}</span></div></article>;
-        })}
-      </div>
-      <div className="ai-overview-link"><div><ListOrdered size={20}/><span><strong>{t("AI stock rankings", "อันดับหุ้น AI")}</strong><small>{t("Dated research · Daily, weekly and monthly", "บทวิเคราะห์ระบุวันที่ · รายวัน สัปดาห์ และเดือน")}</small></span></div><Button asChild variant="link"><Link to="/ai-top-picks">{t("View rankings", "ดูอันดับ")}<ArrowUpRight /></Link></Button></div>
-      <div className="overview-columns">
-        <section className="overview-primary">
-          <SectionHeading title={t("Stocks to research", "หุ้นสำหรับศึกษา")}><Button asChild variant="link"><Link to="/screener">{t("All stocks", "หุ้นทั้งหมด")}<ArrowRight /></Link></Button></SectionHeading>
-          <div className="stock-grid">{stocks.slice(0,4).map(stock => <StockCard key={stock.symbol} stock={stock}/>)}</div>
-          <p className="data-note">{t("Illustrative trends, not price history. Quotes appear when available. Not investment advice.", "กราฟเป็นตัวอย่าง ไม่ใช่ประวัติราคา แสดงราคาเมื่อมีข้อมูล ไม่ใช่คำแนะนำการลงทุน")}</p>
-        </section>
-        <aside className="overview-secondary">
-          <SectionHeading title={t("Broker comparison", "เปรียบเทียบโบรกเกอร์")}/>
-          <article className="broker-mini"><h3>Dime! / Webull</h3><p>{t("US-stock brokers serving Thai investors", "โบรกเกอร์หุ้นสหรัฐฯ สำหรับนักลงทุนไทย")}</p><dl><div><dt>{t("Fractional shares", "ซื้อเศษหุ้น")}</dt><dd>{t("Both brokers", "ทั้งสองราย")}</dd></div><div><dt>{t("Regular investing", "ลงทุนสม่ำเสมอ")}</dt><dd>DCA</dd></div><div><dt>{t("Fees and minimums", "ค่าธรรมเนียมและขั้นต่ำ")}</dt><dd>{t("Check current terms", "ตรวจสอบเงื่อนไขล่าสุด")}</dd></div></dl><Button asChild variant="outline"><Link to="/brokers">{t("Compare details", "เปรียบเทียบรายละเอียด")}<ArrowLeftRight /></Link></Button></article>
-        </aside>
-      </div>
-      <SectionHeading title={t("Investment tools", "เครื่องมือการลงทุน")}/>
-      <div className="inset-list"><Link to="/screener"><span className="quick-icon"><SlidersHorizontal/></span><span><strong>{t("Stock screener", "ค้นหาหุ้น")}</strong><small>{t("Valuation, dividends and technical criteria", "มูลค่า เงินปันผล และเกณฑ์ทางเทคนิค")}</small></span><ChevronRight size={18}/></Link><Link to="/brokers"><span className="quick-icon"><ArrowLeftRight/></span><span><strong>{t("Compare brokers", "เปรียบเทียบโบรกเกอร์")}</strong><small>Dime! / Webull</small></span><ChevronRight size={18}/></Link></div>
-      <div className="mt-8"><SectionHeading title={t("Investing guides", "คู่มือการลงทุน")}><Button asChild variant="link"><Link to="/learn">{t("All guides", "คู่มือทั้งหมด")}<ArrowRight/></Link></Button></SectionHeading></div>
-      <div className="learn-grid">{articles.map(a => <Link to="/learn/$id" params={{id:a.id}} className="article-card" key={a.id}><div className="article-art"><BookOpen/><span className="art-tag">K / Learn</span></div><div className="article-info"><span className="eyebrow">{a.category}</span><h3>{t(a.title,a.thai)}</h3><div><span>{a.minutes} {t("min read", "นาที")}</span><ArrowUpRight size={18}/></div></div></Link>)}</div>
+
+      <section className="rise" style={{ animationDelay: "120ms" }}>
+        <div className="hub-tabs" role="tablist">
+          {tabs.map((x) => (
+            <button key={x.id} role="tab" aria-selected={tab === x.id} className={tab === x.id ? "on" : ""} onClick={() => setTab(x.id)}>
+              {t(x.en, x.th)}
+            </button>
+          ))}
+        </div>
+        <div className="hub-list" key={tab}>
+          {pulse.filter((p) => p.group === tab).map((p, i) => {
+            const v = q(p.symbol);
+            return (
+              <div className="hub-row fade-row" style={{ animationDelay: `${i * 50}ms` }} key={p.symbol}>
+                <span className="hub-mark">{p.symbol.slice(0, 1)}</span>
+                <span className="hub-name"><strong>{t(p.en, p.th)}</strong><small>{p.symbol}</small></span>
+                <span className="hub-num"><strong>{v ? fmt(v.price) : "—"}</strong><small className={v ? (v.change >= 0 ? "up" : "down") : ""}>{v ? `${v.change > 0 ? "+" : ""}${v.change.toFixed(2)}%` : t("No data", "ไม่มีข้อมูล")}</small></span>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="rise" style={{ animationDelay: "180ms" }}>
+        <div className="hub-section"><h2>{t("What moves markets", "ปัจจัยที่ขับเคลื่อนตลาด")}</h2></div>
+        <div className="hub-rail">
+          {drivers.map((d) => {
+            const v = q(d.proxy);
+            return (
+              <article className="hub-tile" key={d.en}>
+                <span className="hub-tile-k">{t(d.en, d.th)}</span>
+                <p>{t(d.noteEn, d.noteTh)}</p>
+                <span className="hub-tile-v">{d.proxy} {v ? <b className={v.change >= 0 ? "up" : "down"}>{`${v.change > 0 ? "+" : ""}${v.change.toFixed(2)}%`}</b> : "—"}</span>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="rise" style={{ animationDelay: "240ms" }}>
+        <div className="hub-section"><h2>{t("Companies to follow", "บริษัทที่น่าติดตาม")}</h2><Link to="/screener">{t("See all", "ดูทั้งหมด")}<ChevronRight size={16} /></Link></div>
+        <div className="hub-circles">
+          {stocks.filter((s) => s.market === "US").slice(0, 8).map((s) => (
+            <Link key={s.symbol} to="/stocks/$symbol" params={{ symbol: s.symbol }} className="hub-circle">
+              <span className={`stock-logo logo-${s.symbol}`}>{s.monogram}</span>
+              <small>{s.symbol}</small>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <Link to="/ai-top-picks" className="hub-cta rise" style={{ animationDelay: "300ms" }}>
+        <span><strong>{t("AI stock rankings", "อันดับหุ้นโดย AI")}</strong><small>{t("Dated daily, weekly and monthly research", "บทวิเคราะห์รายวัน สัปดาห์ และเดือน")}</small></span>
+        <ArrowUpRight size={18} />
+      </Link>
+
+      <section className="rise" style={{ animationDelay: "360ms" }}>
+        <div className="hub-section"><h2>{t("Read the economy", "อ่านเศรษฐกิจ")}</h2><Link to="/learn">{t("All guides", "ทั้งหมด")}<ChevronRight size={16} /></Link></div>
+        <div className="hub-list">
+          {articles.map((a, i) => (
+            <Link to="/learn/$id" params={{ id: a.id }} className="hub-row" key={a.id}>
+              <span className="hub-rank">{i + 1}</span>
+              <span className="hub-name"><strong>{t(a.title, a.thai)}</strong><small>{a.category} · {a.minutes} {t("min", "นาที")}</small></span>
+              <ChevronRight size={16} className="hub-chev" />
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <p className="data-note">{t("ETF and FX quotes are used as market proxies for the economy. Not investment advice.", "ใช้ราคา ETF และค่าเงินเป็นตัวแทนสะท้อนภาวะเศรษฐกิจ ไม่ใช่คำแนะนำการลงทุน")}</p>
     </div>
   );
 }
