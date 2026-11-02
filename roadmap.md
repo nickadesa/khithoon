@@ -13,4 +13,4 @@
 - [x] Prepare secure live-quote connection with explicit unavailable states.
 - [x] Verify stock filtering, language switching, route tests and mobile/desktop layouts.
 - [ ] Verify quotes display inside the app, historical charts and news — supplied key works directly with provider, but app quote response is empty; exchange permissions and provider limits remain unverified.
-- [ ] Verify saved watchlist and paper orders signed in — requires a confirmed account; no auth users available for managed test session.
+- [x] Remove paper trading, portfolio and wallet; home becomes an economy and markets hub with SF system font and staggered motion.

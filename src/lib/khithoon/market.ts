@@ -5,19 +5,7 @@ export const marketQuery = queryOptions({
   queryFn: () =>
     getQuotes({
       data: {
-        symbols: [
-          "SPX",
-          "IXIC",
-          "DJI",
-          "NVDA",
-          "AAPL",
-          "MSFT",
-          "GOOGL",
-          "AMZN",
-          "JPM",
-          "PTT:SET",
-          "ADVANC:SET",
-        ],
+        symbols: ["SPY", "QQQ", "DIA", "TLT", "GLD", "USO", "UUP", "USD/THB"],
       },
     }),
   staleTime: 60000,

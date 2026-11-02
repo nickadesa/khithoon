@@ -13,7 +13,7 @@
 - Shared semantic surface tokens and Button variants govern frontend chrome, numeric typography and touch targets; keeps every screen consistent without changing investment logic.
 - Secondary mobile destinations live in the shared shell's More sheet; keeps bottom navigation focused without removing shareable pages.
 - Stock reference data is browser-safe; live quotes go through a public server function and a shared Query cache so private provider credentials never reach the browser.
-- Watchlists and paper orders use Cloud tables with user-scoped RLS; accounts own their data and paper investing never places real brokerage orders.
+- Watchlists use a Cloud table with user-scoped RLS; the app is research-only with no trading, portfolio or wallet features.
 - Unconfigured live quotes display unavailable values, and illustrative charts and ratios are explicitly labeled; never imply static examples are current prices.
 
 - AI rankings are immutable public snapshots generated only by a cron-authenticated bounded job with a database lease and persisted terminal pause; page visits only read cached research to avoid duplicate AI charges.

@@ -2,22 +2,12 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-type Order = {
-  id: string;
-  symbol: string;
-  quantity: number;
-  price: number;
-  currency: string;
-  side: string;
-  created_at: string;
-};
 type Context = {
   lang: "en" | "th";
   setLang: (l: "en" | "th") => void;
   t: (en: string, th: string) => string;
   user: User | null;
   watchlist: string[];
-  orders: Order[];
   toggleWatch: (symbol: string) => Promise<void>;
   reload: () => Promise<void>;
 };
@@ -26,7 +16,6 @@ export function KhitProvider({ children }: { children: ReactNode }) {
   const [lang, setLang] = useState<"en" | "th">("en");
   const [user, setUser] = useState<User | null>(null);
   const [watchlist, setWatchlist] = useState<string[]>([]);
-  const [orders, setOrders] = useState<Order[]>([]);
   async function reload() {
     const {
       data: { user: u },
@@ -34,23 +23,14 @@ export function KhitProvider({ children }: { children: ReactNode }) {
     setUser(u);
     if (!u) {
       setWatchlist([]);
-      setOrders([]);
       return;
     }
-    const [w, o] = await Promise.all([
-      supabase.from("watchlist").select("symbol").eq("user_id", u.id),
-      supabase
-        .from("paper_orders")
-        .select("*")
-        .eq("user_id", u.id)
-        .order("created_at", { ascending: false }),
-    ]);
-    if (w.error || o.error) {
-      toast.error("Could not load your investments.");
+    const w = await supabase.from("watchlist").select("symbol").eq("user_id", u.id);
+    if (w.error) {
+      toast.error("Could not load your watchlist.");
       return;
     }
     setWatchlist((w.data || []).map((x) => x.symbol));
-    setOrders((o.data || []) as Order[]);
   }
   useEffect(() => {
     void reload();
@@ -86,7 +66,6 @@ export function KhitProvider({ children }: { children: ReactNode }) {
         t: (en, th) => (lang === "en" ? en : th),
         user,
         watchlist,
-        orders,
         toggleWatch,
         reload,
       }}
