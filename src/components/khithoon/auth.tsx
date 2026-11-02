@@ -62,7 +62,7 @@ export function Auth({ reset = false }: { reset?: boolean }) {
           <h2>{t("You’re signed in.", "เข้าสู่ระบบแล้ว")}</h2>
           <p>{user.email}</p>
           <Button asChild>
-            <Link to="/portfolio">{t("View portfolio", "ดูพอร์ต")}</Link>
+            <Link to="/screener">{t("Explore stocks", "สำรวจหุ้น")}</Link>
           </Button>
           <Button
             variant="outline"

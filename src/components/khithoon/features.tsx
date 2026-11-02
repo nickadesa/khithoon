@@ -13,17 +13,11 @@ import {
   Star,
   Plus,
   BookOpen,
-  ShieldCheck,
-  ArrowDownLeft,
-  ArrowUpRight as Up,
-  Wallet as WalletIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useKhit } from "./provider";
 import { PageHeading, StockCard, Sparkline, SectionHeading } from "./shared";
 import { stocks, articles, filterStocks, type Stock } from "@/lib/khithoon/data";
-import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useMarket } from "@/lib/khithoon/market";
 import { advancedFilter, defaultAdvanced, activeCount, metrics, type Advanced } from "@/lib/khithoon/screener";
@@ -288,7 +282,7 @@ function MetricGroups({ s, live }: { s: Stock | undefined; live: LiveQuote | nul
   );
 }
 export function StockDetail({ symbol }: { symbol: string }) {
-  const { t, user, toggleWatch, watchlist, reload } = useKhit();
+  const { t, toggleWatch, watchlist } = useKhit();
   const market = useMarket();
   const sym = symbol.toUpperCase();
   const s = stocks.find((s) => s.symbol === sym);
@@ -308,10 +302,6 @@ export function StockDetail({ symbol }: { symbol: string }) {
   const isUS = s ? s.market === "US" : true;
   const name = s?.name ?? live?.name ?? sym;
   const [range, setRange] = useState("1M");
-  const [open, setOpen] = useState(false);
-  const [quantity, setQuantity] = useState("1");
-  const [priceIn, setPriceIn] = useState("");
-  const [busy, setBusy] = useState(false);
   if (!s && liveQ.isLoading)
     return <div className="page-content empty-state">{t("Loading…", "กำลังโหลด…")}</div>;
   if (!s && !live)
@@ -323,27 +313,6 @@ export function StockDetail({ symbol }: { symbol: string }) {
         </Button>
       </div>
     );
-  async function order() {
-    if (!user) return;
-    const q = Number(quantity),
-      p = Number(priceIn);
-    if (q <= 0 || p <= 0 || !Number.isFinite(q * p)) {
-      toast.error("Enter a valid quantity and simulated price.");
-      return;
-    }
-    setBusy(true);
-    const { error } = await supabase
-      .from("paper_orders")
-      .insert({ user_id: user.id, symbol: sym, quantity: q, price: p, currency: isUS ? "USD" : "THB" });
-    setBusy(false);
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
-    await reload();
-    setOpen(false);
-    toast.success("Paper investment added to your portfolio.");
-  }
   return (
     <div className="page-content">
       <Link to="/screener" className="back-link">
@@ -437,8 +406,8 @@ export function StockDetail({ symbol }: { symbol: string }) {
           <h3>{t("Research. Then invest.", "ศึกษา ก่อนลงทุน")}</h3>
           <p>
             {t(
-              "Compare your broker options or try a simulated investment first.",
-              "เปรียบเทียบโบรกเกอร์ หรือลองลงทุนจำลองก่อน",
+              "Read the economy, then compare where to invest.",
+              "อ่านภาวะเศรษฐกิจ แล้วเปรียบเทียบช่องทางลงทุน",
             )}
           </p>
           <Button asChild>
@@ -447,17 +416,6 @@ export function StockDetail({ symbol }: { symbol: string }) {
               <ArrowUpRight />
             </Link>
           </Button>
-          <Button variant="outline" onClick={() => (user ? setOpen(true) : toast("Sign in to paper invest."))}>
-            {t("Paper invest", "ลงทุนจำลอง")}
-          </Button>
-          {!user && (
-            <Link to="/auth" className="text-primary text-sm">
-              {t("Sign in to start", "เข้าสู่ระบบเพื่อเริ่มต้น")}
-            </Link>
-          )}
-          <p className="data-note">
-            {t("No real money or brokerage orders.", "ไม่มีการใช้เงินจริงหรือส่งคำสั่งซื้อขาย")}
-          </p>
         </aside>
       </div>
       <SectionHeading title={t("News & analysis", "ข่าวและบทวิเคราะห์")} />
@@ -470,42 +428,6 @@ export function StockDetail({ symbol }: { symbol: string }) {
           )}
         </p>
       </div>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
-          <DialogTitle>
-            {t("Paper investment", "การลงทุนจำลอง")} · {sym}
-          </DialogTitle>
-          <DialogDescription>
-            {t(
-              "Enter a simulated execution price. This does not use real money.",
-              "ระบุราคาจำลอง ไม่มีการใช้เงินจริง",
-            )}
-          </DialogDescription>
-          <label className="form-label">
-            Quantity
-            <input
-              type="number"
-              min="0.001"
-              step="0.001"
-              value={quantity}
-              onChange={(e) => setQuantity(e.target.value)}
-            />
-          </label>
-          <label className="form-label">
-            Simulated price ({isUS ? "USD" : "THB"})
-            <input
-              type="number"
-              min="0.01"
-              step="0.01"
-              value={priceIn}
-              onChange={(e) => setPriceIn(e.target.value)}
-            />
-          </label>
-          <Button disabled={busy} onClick={() => void order()}>
-            {busy ? "Saving…" : "Add paper investment"}
-          </Button>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
@@ -641,133 +563,6 @@ export function Learn({ id }: { id?: string }) {
     </div>
   );
 }
-export function Portfolio() {
-  const { t, user, orders, watchlist } = useKhit();
-  const [tab, setTab] = useState("holdings");
-  const totals = orders.reduce(
-    (acc, o) => ({ ...acc, [o.currency]: (acc[o.currency] || 0) + o.quantity * o.price }),
-    {} as Record<string, number>,
-  );
-  return (
-    <div className="page-content">
-      <PageHeading
-        eyebrow={t("Paper investing", "ทีละก้าว")}
-        title={t("Your portfolio", "พอร์ตของคุณ")}
-        description={t(
-          "Your paper investments and the companies you’re watching.",
-          "การลงทุนจำลองและบริษัทที่คุณติดตาม",
-        )}
-      >
-        <Button asChild>
-          <Link to="/screener">
-            <Plus />
-            {t("Explore stocks", "สำรวจหุ้น")}
-          </Link>
-        </Button>
-      </PageHeading>
-      <div className="portfolio-summary">
-        <div>
-          <span className="eyebrow">{t("Paper invested capital", "เงินลงทุนจำลอง")}</span>
-          <h2>${(totals["USD"] || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</h2>
-          <p>
-            ฿{(totals["THB"] || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })} ·{" "}
-            {t("Thai holdings", "หุ้นไทย")}
-          </p>
-        </div>
-        <span className="paper-pill">
-          {t("Paper trading · no real money", "ลงทุนจำลอง · ไม่ใช้เงินจริง")}
-        </span>
-      </div>
-      <div className="range-controls">
-        <Button
-          variant={tab === "holdings" ? "default" : "ghost"}
-          onClick={() => setTab("holdings")}
-        >
-          {t("Holdings", "หุ้นในพอร์ต")}
-        </Button>
-        <Button
-          variant={tab === "watchlist" ? "default" : "ghost"}
-          onClick={() => setTab("watchlist")}
-        >
-          {t("Watchlist", "รายการเฝ้าดู")} ({watchlist.length})
-        </Button>
-      </div>
-      {!user ? (
-        <div className="empty-state">
-          <WalletIcon />
-          <h3>{t("Portfolio account", "สร้างพอร์ตของคุณ")}</h3>
-          <p>
-            {t(
-              "Sign in to save your portfolio and watchlist.",
-              "เข้าสู่ระบบเพื่อบันทึกพอร์ตและรายการเฝ้าดู",
-            )}
-          </p>
-          <Button asChild>
-            <Link to="/auth">{t("Sign in", "เข้าสู่ระบบ")}</Link>
-          </Button>
-        </div>
-      ) : tab === "watchlist" ? (
-        <div className="stock-grid">
-          {stocks
-            .filter((s) => watchlist.includes(s.symbol))
-            .map((s) => (
-              <StockCard key={s.symbol} stock={s} />
-            ))}
-          {!watchlist.length && (
-            <p className="empty-state">
-              {t("Your watchlist is waiting for its first company.", "เพิ่มหุ้นแรกในรายการเฝ้าดู")}
-            </p>
-          )}
-        </div>
-      ) : (
-        <div className="holdings-list">
-          {orders.map((o) => (
-            <Link
-              to="/stocks/$symbol"
-              params={{ symbol: o.symbol }}
-              className="holding-row"
-              key={o.id}
-            >
-              <span className="stock-logo">{o.symbol.slice(0, 1)}</span>
-              <div>
-                <strong>{o.symbol}</strong>
-                <small>
-                  {o.quantity} {t("shares", "หุ้น")} · {t("Paper buy", "ซื้อจำลอง")}
-                </small>
-              </div>
-              <div>
-                <strong>
-                  {o.currency === "USD" ? "$" : "฿"}
-                  {(o.price * o.quantity).toFixed(2)}
-                </strong>
-                <small>@ {o.price.toFixed(2)}</small>
-              </div>
-              <ArrowUpRight size={18} />
-            </Link>
-          ))}
-          {!orders.length && (
-            <div className="empty-state">
-              <ShieldCheck />
-              <h3>{t("No paper investments yet", "ยังไม่มีรายการลงทุนจำลอง")}</h3>
-              <p>
-                {t(
-                  "Open a stock and choose Paper invest to add your first position.",
-                  "เปิดหน้าหุ้นแล้วเลือกลงทุนจำลองเพื่อเริ่มพอร์ต",
-                )}
-              </p>
-            </div>
-          )}
-        </div>
-      )}
-      <p className="data-note">
-        {t(
-          "Capital shown at your simulated purchase prices. Live performance is unavailable until market data is connected.",
-          "แสดงเงินทุนตามราคาซื้อจำลอง ผลตอบแทนสดต้องเชื่อมต่อข้อมูลตลาด",
-        )}
-      </p>
-    </div>
-  );
-}
 export function Pricing() {
   const { t } = useKhit();
   const [annual, setAnnual] = useState(false);
@@ -817,7 +612,7 @@ export function Pricing() {
                     "Basic stock screening",
                     "Broker comparisons",
                     "Investing guides",
-                    "Watchlist & paper portfolio",
+                    "Watchlist",
                   ]
               ).map((f) => (
                 <li key={f}>
@@ -843,94 +638,6 @@ export function Pricing() {
           "ยังไม่เปิดซื้อ Premium และไม่มีการเรียกเก็บเงิน ข้อมูลขึ้นอยู่กับผู้ให้บริการที่เชื่อมต่อ",
         )}
       </p>
-    </div>
-  );
-}
-export function Wallet() {
-  const { t, user, orders } = useKhit();
-  return (
-    <div className="page-content">
-      <PageHeading
-        title={t("Wallet & account", "กระเป๋าเงินและบัญชี")}
-        description={t(
-          "A clear view of your paper activity.",
-          "ดูรายการลงทุนจำลองของคุณอย่างชัดเจน",
-        )}
-      />
-      <section className="wallet-balance">
-        <span className="eyebrow">{t("Real money balance", "ยอดเงินจริง")}</span>
-        <h2>
-          $0<span>.00</span>
-        </h2>
-        <p>
-          {t("KhitHoon does not hold or transfer your money.", "KhitHoon ไม่รับฝากหรือโอนเงินจริง")}
-        </p>
-        <div className="wallet-actions">
-          <Button
-            variant="secondary"
-            onClick={() =>
-              toast(
-                t(
-                  "Top-ups are not available. Invest through your licensed broker.",
-                  "ยังไม่รองรับการเติมเงิน กรุณาลงทุนผ่านโบรกเกอร์ที่ได้รับอนุญาต",
-                ),
-              )
-            }
-          >
-            <Plus />
-            {t("Top up", "เติมเงิน")}
-          </Button>
-          <Button asChild variant="outline">
-            <Link to="/brokers">
-              {t("Find a broker", "ค้นหาโบรกเกอร์")}
-              <ArrowUpRight />
-            </Link>
-          </Button>
-        </div>
-      </section>
-      <SectionHeading title={t("Paper activity", "รายการจำลอง")} />
-      {orders.length ? (
-        orders.map((o) => (
-          <div className="holding-row" key={o.id}>
-            <span className="quick-icon">
-              <ArrowDownLeft />
-            </span>
-            <div>
-              <strong>
-                {o.symbol} · {t("Paper buy", "ซื้อจำลอง")}
-              </strong>
-              <small>{new Date(o.created_at).toLocaleDateString()}</small>
-            </div>
-            <strong>
-              {o.currency === "USD" ? "$" : "฿"}
-              {(o.quantity * o.price).toFixed(2)}
-            </strong>
-          </div>
-        ))
-      ) : (
-        <div className="empty-state">
-          <WalletIcon />
-          <h3>{t("No paper activity yet", "เริ่มต้นใหม่")}</h3>
-          <p>
-            {t("Your paper investment activity will appear here.", "รายการลงทุนจำลองจะแสดงที่นี่")}
-          </p>
-        </div>
-      )}
-      <SectionHeading title={t("Your account", "บัญชีของคุณ")} />
-      <div className="account-row">
-        <div>
-          <strong>
-            {user ? t("Signed in", "เข้าสู่ระบบแล้ว") : t("Not signed in", "ยังไม่ได้เข้าสู่ระบบ")}
-          </strong>
-          <p>{user?.email || t("Sign in to manage your account", "บันทึกเส้นทางการลงทุนของคุณ")}</p>
-        </div>
-        <Button asChild variant="outline">
-          <Link to="/auth">
-            {user ? t("Manage account", "จัดการบัญชี") : t("Sign in", "เข้าสู่ระบบ")}
-            <Up />
-          </Link>
-        </Button>
-      </div>
     </div>
   );
 }
