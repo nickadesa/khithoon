@@ -55,7 +55,7 @@ export function Auth({ reset = false }: { reset?: boolean }) {
               ? t("Your account", "บัญชีลงทุนของคุณ")
               : t("Sign in to KhitHoon", "เข้าสู่ระบบ KhitHoon")
         }
-        description={t("Portfolio, watchlist and account access", "พอร์ต รายการเฝ้าดู และบัญชีของคุณ")}
+        description={t("Watchlist and account access", "รายการเฝ้าดูและบัญชีของคุณ")}
       />
       {user && !reset ? (
         <div className="auth-form">

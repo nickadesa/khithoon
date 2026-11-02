@@ -14,11 +14,9 @@ import { Route as AiTopPicksRouteImport } from './routes/ai-top-picks'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BrokersRouteImport } from './routes/brokers'
 import { Route as LearnRouteImport } from './routes/learn'
-import { Route as PortfolioRouteImport } from './routes/portfolio'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ScreenerRouteImport } from './routes/screener'
-import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as LearnIndexRouteImport } from './routes/learn.index'
 import { Route as LearnIdRouteImport } from './routes/learn.$id'
 import { Route as StocksSymbolRouteImport } from './routes/stocks.$symbol'
@@ -49,11 +47,6 @@ const LearnRoute = LearnRouteImport.update({
   path: '/learn',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PortfolioRoute = PortfolioRouteImport.update({
-  id: '/portfolio',
-  path: '/portfolio',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const PricingRoute = PricingRouteImport.update({
   id: '/pricing',
   path: '/pricing',
@@ -67,11 +60,6 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const ScreenerRoute = ScreenerRouteImport.update({
   id: '/screener',
   path: '/screener',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const WalletRoute = WalletRouteImport.update({
-  id: '/wallet',
-  path: '/wallet',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LearnIndexRoute = LearnIndexRouteImport.update({
@@ -101,11 +89,9 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/brokers': typeof BrokersRoute
   '/learn': typeof LearnRouteWithChildren
-  '/portfolio': typeof PortfolioRoute
   '/pricing': typeof PricingRoute
   '/reset-password': typeof ResetPasswordRoute
   '/screener': typeof ScreenerRoute
-  '/wallet': typeof WalletRoute
   '/learn/$id': typeof LearnIdRoute
   '/stocks/$symbol': typeof StocksSymbolRoute
   '/learn/': typeof LearnIndexRoute
@@ -116,11 +102,9 @@ export interface FileRoutesByTo {
   '/ai-top-picks': typeof AiTopPicksRoute
   '/auth': typeof AuthRoute
   '/brokers': typeof BrokersRoute
-  '/portfolio': typeof PortfolioRoute
   '/pricing': typeof PricingRoute
   '/reset-password': typeof ResetPasswordRoute
   '/screener': typeof ScreenerRoute
-  '/wallet': typeof WalletRoute
   '/learn/$id': typeof LearnIdRoute
   '/stocks/$symbol': typeof StocksSymbolRoute
   '/learn': typeof LearnIndexRoute
@@ -133,11 +117,9 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/brokers': typeof BrokersRoute
   '/learn': typeof LearnRouteWithChildren
-  '/portfolio': typeof PortfolioRoute
   '/pricing': typeof PricingRoute
   '/reset-password': typeof ResetPasswordRoute
   '/screener': typeof ScreenerRoute
-  '/wallet': typeof WalletRoute
   '/learn/$id': typeof LearnIdRoute
   '/stocks/$symbol': typeof StocksSymbolRoute
   '/learn/': typeof LearnIndexRoute
@@ -151,11 +133,9 @@ export interface FileRouteTypes {
     | '/auth'
     | '/brokers'
     | '/learn'
-    | '/portfolio'
     | '/pricing'
     | '/reset-password'
     | '/screener'
-    | '/wallet'
     | '/learn/$id'
     | '/stocks/$symbol'
     | '/learn/'
@@ -166,11 +146,9 @@ export interface FileRouteTypes {
     | '/ai-top-picks'
     | '/auth'
     | '/brokers'
-    | '/portfolio'
     | '/pricing'
     | '/reset-password'
     | '/screener'
-    | '/wallet'
     | '/learn/$id'
     | '/stocks/$symbol'
     | '/learn'
@@ -182,11 +160,9 @@ export interface FileRouteTypes {
     | '/auth'
     | '/brokers'
     | '/learn'
-    | '/portfolio'
     | '/pricing'
     | '/reset-password'
     | '/screener'
-    | '/wallet'
     | '/learn/$id'
     | '/stocks/$symbol'
     | '/learn/'
@@ -199,11 +175,9 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BrokersRoute: typeof BrokersRoute
   LearnRoute: typeof LearnRouteWithChildren
-  PortfolioRoute: typeof PortfolioRoute
   PricingRoute: typeof PricingRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ScreenerRoute: typeof ScreenerRoute
-  WalletRoute: typeof WalletRoute
   StocksSymbolRoute: typeof StocksSymbolRoute
   ApiPublicAiRankingsRoute: typeof ApiPublicAiRankingsRoute
 }
@@ -245,13 +219,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LearnRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/portfolio': {
-      id: '/portfolio'
-      path: '/portfolio'
-      fullPath: '/portfolio'
-      preLoaderRoute: typeof PortfolioRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/pricing': {
       id: '/pricing'
       path: '/pricing'
@@ -271,13 +238,6 @@ declare module '@tanstack/react-router' {
       path: '/screener'
       fullPath: '/screener'
       preLoaderRoute: typeof ScreenerRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/wallet': {
-      id: '/wallet'
-      path: '/wallet'
-      fullPath: '/wallet'
-      preLoaderRoute: typeof WalletRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/learn/': {
@@ -329,11 +289,9 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BrokersRoute: BrokersRoute,
   LearnRoute: LearnRouteWithChildren,
-  PortfolioRoute: PortfolioRoute,
   PricingRoute: PricingRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ScreenerRoute: ScreenerRoute,
-  WalletRoute: WalletRoute,
   StocksSymbolRoute: StocksSymbolRoute,
   ApiPublicAiRankingsRoute: ApiPublicAiRankingsRoute,
 }

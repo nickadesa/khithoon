@@ -169,7 +169,7 @@
   --shadow-card: none;
 }
 @theme inline {
-  --font-sans: "Poppins", "Noto Sans Thai", sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Noto Sans Thai", system-ui, sans-serif;
   --color-lime: var(--lime);
 }
 * {

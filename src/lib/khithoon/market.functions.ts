@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 export const getQuotes = createServerFn({ method: "GET" })
   .inputValidator((input: unknown) =>
-    z.object({ symbols: z.array(z.string().regex(/^[A-Z0-9.^:]{1,20}$/)).max(12) }).parse(input),
+    z.object({ symbols: z.array(z.string().regex(/^[A-Z0-9.^:/]{1,20}$/)).max(12) }).parse(input),
   )
   .handler(async ({ data }) => {
     const key = process.env["TWELVE_DATA_API_KEY"];

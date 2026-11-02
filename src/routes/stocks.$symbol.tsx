@@ -5,7 +5,7 @@ export const Route = createFileRoute("/stocks/$symbol")({
   head: ({ params }) =>
     headMeta(
       "Stock research · " + params.symbol,
-      "Explore company details, ratios and paper investing with KhitHoon.",
+      "Explore company details, ratios and economic context with KhitHoon.",
     ),
   component: Page,
 });
