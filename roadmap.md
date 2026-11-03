@@ -1,4 +1,5 @@
 # KhitHoon
+- [x] Phase 1: pure-white surfaces, Apple system typography with tabular numbers, and shared circular stock/ETF badges; verified desktop/mobile home, tabs, filter panel, stock detail and AI page.
 - [x] Refine all frontend screens with quiet premium fintech tokens, inset lists, dark balance surfaces, sentence-case copy and 44px controls; verify mobile and desktop navigation.
 - [x] Screener search finds every US stock/ETF (live symbol search) and opens a detail page for any ticker.
 - [x] Stock detail shows every screener metric, grouped.

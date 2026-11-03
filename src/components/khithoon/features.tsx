@@ -17,6 +17,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useKhit } from "./provider";
 import { PageHeading, StockCard, Sparkline, SectionHeading } from "./shared";
+import { StockBadge } from "./stock-badge";
 import { stocks, articles, filterStocks, type Stock } from "@/lib/khithoon/data";
 import { toast } from "sonner";
 import { useMarket } from "@/lib/khithoon/market";
@@ -156,7 +157,7 @@ export function Screener({
             </div>
             {liveHits.map((h) => (
               <Link key={h.symbol} to="/stocks/$symbol" params={{ symbol: h.symbol }} className="live-hit">
-                <span className="live-mark">{h.symbol.slice(0, 1)}</span>
+                <StockBadge symbol={h.symbol} name={h.name} />
                 <span className="live-name">
                   <strong>{h.symbol}</strong>
                   <small>{h.name}</small>
@@ -318,6 +319,8 @@ export function StockDetail({ symbol }: { symbol: string }) {
       <Link to="/screener" className="back-link">
         ← {t("All stocks", "หุ้นทั้งหมด")}
       </Link>
+      <div className="detail-identity">
+      <StockBadge symbol={sym} name={name} />
       <PageHeading
         eyebrow={`${s?.exchange ?? live?.exchange ?? ""}${s ? ` · ${s.sector}` : ""}`}
         title={`${name} / ${sym}`}
@@ -328,6 +331,7 @@ export function StockDetail({ symbol }: { symbol: string }) {
           {watchlist.includes(sym) ? t("Watching", "ติดตามแล้ว") : t("Add to watchlist", "เพิ่มรายการเฝ้าดู")}
         </Button>
       </PageHeading>
+      </div>
       <div className="detail-columns">
         <section>
           <div className="price-heading">

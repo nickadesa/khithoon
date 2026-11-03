@@ -4,6 +4,8 @@ import { ChevronRight, ArrowUpRight } from "lucide-react";
 import { useKhit } from "./provider";
 import { stocks, articles } from "@/lib/khithoon/data";
 import { useMarket } from "@/lib/khithoon/market";
+import { StockBadge } from "./stock-badge";
+import { Button } from "@/components/ui/button";
 
 // Market proxies for the economy: ETFs and FX that track rates, commodities and the dollar.
 const pulse = [
@@ -61,9 +63,9 @@ export function Overview() {
       <section className="rise" style={{ animationDelay: "120ms" }}>
         <div className="hub-tabs" role="tablist">
           {tabs.map((x) => (
-            <button key={x.id} role="tab" aria-selected={tab === x.id} className={tab === x.id ? "on" : ""} onClick={() => setTab(x.id)}>
+            <Button variant="ghost" key={x.id} role="tab" aria-selected={tab === x.id} className={tab === x.id ? "on" : ""} onClick={() => setTab(x.id)}>
               {t(x.en, x.th)}
-            </button>
+            </Button>
           ))}
         </div>
         <div className="hub-list" key={tab}>
@@ -71,7 +73,7 @@ export function Overview() {
             const v = q(p.symbol);
             return (
               <div className="hub-row fade-row" style={{ animationDelay: `${i * 50}ms` }} key={p.symbol}>
-                <span className="hub-mark">{p.symbol.slice(0, 1)}</span>
+                <StockBadge symbol={p.symbol} name={t(p.en, p.th)} />
                 <span className="hub-name"><strong>{t(p.en, p.th)}</strong><small>{p.symbol}</small></span>
                 <span className="hub-num"><strong>{v ? fmt(v.price) : "—"}</strong><small className={v ? (v.change >= 0 ? "up" : "down") : ""}>{v ? `${v.change > 0 ? "+" : ""}${v.change.toFixed(2)}%` : t("No data", "ไม่มีข้อมูล")}</small></span>
               </div>
@@ -101,7 +103,7 @@ export function Overview() {
         <div className="hub-circles">
           {stocks.filter((s) => s.market === "US").slice(0, 8).map((s) => (
             <Link key={s.symbol} to="/stocks/$symbol" params={{ symbol: s.symbol }} className="hub-circle">
-              <span className={`stock-logo logo-${s.symbol}`}>{s.monogram}</span>
+              <StockBadge symbol={s.symbol} name={s.name} />
               <small>{s.symbol}</small>
             </Link>
           ))}
