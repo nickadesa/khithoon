@@ -1,4 +1,9 @@
 # KhitHoon
+- [ ] Phase 2–5: four-tab navigation, profile menu and editable profiles/settings.
+- [ ] AI Top 10 and daily macro poll with saved votes and aggregate results.
+- [ ] Public community micro-posts (280 characters, one image, sentiment, cashtags, reactions).
+- [ ] Follow/unfollow, mutual-friend post sharing and private one-to-one chat.
+- [ ] Verify social flows with signed-in accounts and permission/validation tests.
 - [x] Phase 1: pure-white surfaces, Apple system typography with tabular numbers, and shared circular stock/ETF badges; verified desktop/mobile home, tabs, filter panel, stock detail and AI page.
 - [x] Refine all frontend screens with quiet premium fintech tokens, inset lists, dark balance surfaces, sentence-case copy and 44px controls; verify mobile and desktop navigation.
 - [x] Screener search finds every US stock/ETF (live symbol search) and opens a detail page for any ticker.
