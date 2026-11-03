@@ -6,6 +6,7 @@ import { stocks, articles } from "@/lib/khithoon/data";
 import { useMarket } from "@/lib/khithoon/market";
 import { StockBadge } from "./stock-badge";
 import { Button } from "@/components/ui/button";
+import { MacroPoll } from "./macro-poll";
 
 // Market proxies for the economy: ETFs and FX that track rates, commodities and the dollar.
 const pulse = [
@@ -82,6 +83,7 @@ export function Overview() {
         </div>
       </section>
 
+      <MacroPoll />
       <section className="rise" style={{ animationDelay: "180ms" }}>
         <div className="hub-section"><h2>{t("What moves markets", "ปัจจัยที่ขับเคลื่อนตลาด")}</h2></div>
         <div className="hub-rail">

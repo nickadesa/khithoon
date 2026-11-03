@@ -5,7 +5,8 @@ import { createLovableAiGatewayRunIdFetch } from './ai-run-id.server.ts';
 import { calculateScore, periodStart, type Period, type RankedPick } from './ai-ranking';
 import { stocks } from './data';
 import { metrics } from './screener';
-export const RANKING_VERSION = 3;
+import { RANKING_VERSION, PICK_COUNT, validTopTen } from './ranking-rules';
+export { RANKING_VERSION } from './ranking-rules';
 
 const schema = z.object({ picks: z.array(z.object({
   symbol: z.string(), quality: z.number(), value: z.number(), momentum: z.number(), resilience: z.number(),
@@ -28,7 +29,7 @@ export async function generateRanking(period: Period, signal?: AbortSignal) {
   const { data: existing, error: readError } = await db.from('ai_ranking_snapshots').select('id,data').eq('period', period).eq('period_start', start).maybeSingle();
   if (readError) throw readError;
   // Older snapshots covered a smaller universe; replace them once with a full ranking.
-  if (existing && (existing.data as { version?: number })?.version === RANKING_VERSION) return { status: 'cached' };
+  if (existing && (existing.data as { version?: number })?.version === RANKING_VERSION && validTopTen((existing.data as { picks: RankedPick[] }).picks)) return { status: 'cached' };
   const { data: job } = await db.from('ai_ranking_job').select('*').eq('id', 'rankings').maybeSingle();
   if (job?.paused) return { status: 'paused', message: job.reason };
   const { data: locked, error: lockError } = await db.rpc('acquire_ai_ranking_lease');
@@ -50,7 +51,8 @@ export async function generateRanking(period: Period, signal?: AbortSignal) {
       try {
         const response = await fetch(`https://api.twelvedata.com/quote?symbol=${chunk.join(',')}&apikey=${encodeURIComponent(marketKey)}`, { ...(signal ? { signal } : {}) });
         const json = response.ok ? await response.json() as Record<string, Q> & Q : {};
-        Object.assign(batch, chunk.length === 1 ? { [chunk[0]!]: json } : json);
+        const first = chunk[0];
+        Object.assign(batch, chunk.length === 1 && first ? { [first]: json } : json);
       } catch { /* Quotes stay unavailable. */ }
     }
     for (const item of universe) {
@@ -87,7 +89,9 @@ export async function generateRanking(period: Period, signal?: AbortSignal) {
     }
     if (picks.length !== universe.length) throw new Error(`AI ส่งอันดับไม่ครบ ${universe.length} รายการ จึงยังไม่เผยแพร่ผล`);
     picks.sort((a, b) => b.score - a.score);
-    const data = JSON.parse(JSON.stringify({ version: RANKING_VERSION, picks, basis: 'Twelve Data quotes + illustrative sample ratios + AI qualitative assessment; no verified fundamentals, history, news or targets. Confidence capped at 60/100 for limited evidence.' }));
+    const shortlist = picks.slice(0, PICK_COUNT);
+    if (!validTopTen(shortlist, universe.map(item => item.symbol))) throw new Error('Cannot publish an incomplete Top 10');
+    const data = JSON.parse(JSON.stringify({ version: RANKING_VERSION, picks: shortlist, basis: 'Top 10 selected from the limited KhitHoon research universe, not a whole-market screen. Twelve Data quotes where available + illustrative sample ratios + AI qualitative assessment; no verified fundamentals, history, news or targets. Confidence capped at 60/100 for limited evidence.' }));
     const { error } = existing
       ? await db.from('ai_ranking_snapshots').update({ data, analyzed_at: new Date().toISOString() }).eq('id', existing.id)
       : await db.from('ai_ranking_snapshots').insert({ period, period_start: start, data });

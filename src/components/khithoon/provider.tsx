@@ -2,17 +2,24 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 type Context = {
   lang: "en" | "th";
   setLang: (l: "en" | "th") => void;
   t: (en: string, th: string) => string;
   user: User | null;
+  signOut: () => Promise<void>;
+  signingOut: boolean;
   watchlist: string[];
   toggleWatch: (symbol: string) => Promise<void>;
   reload: () => Promise<void>;
 };
 const AppContext = createContext<Context | null>(null);
 export function KhitProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const [signingOut, setSigningOut] = useState(false);
   const [lang, setLang] = useState<"en" | "th">("en");
   const [user, setUser] = useState<User | null>(null);
   const [watchlist, setWatchlist] = useState<string[]>([]);
@@ -58,6 +65,15 @@ export function KhitProvider({ children }: { children: ReactNode }) {
     setWatchlist((prev) => (exists ? prev.filter((s) => s !== symbol) : [...prev, symbol]));
     toast.success(exists ? "Removed from watchlist" : "Added to watchlist");
   }
+  async function signOut() {
+    setSigningOut(true);
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    const { error } = await supabase.auth.signOut();
+    if (error) { toast.error(error.message); setSigningOut(false); return; }
+    setUser(null); setWatchlist([]); setSigningOut(false);
+    await navigate({ to: "/auth", replace: true });
+  }
   return (
     <AppContext.Provider
       value={{
@@ -65,6 +81,8 @@ export function KhitProvider({ children }: { children: ReactNode }) {
         setLang,
         t: (en, th) => (lang === "en" ? en : th),
         user,
+        signOut,
+        signingOut,
         watchlist,
         toggleWatch,
         reload,
