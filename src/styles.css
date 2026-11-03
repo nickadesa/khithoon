@@ -146,7 +146,7 @@
 /* KhitHoon: the five brand colors, with opacity-derived neutral roles. */
 :root {
   --radius: 1rem;
-  --background: oklch(0.991 0.006 96);
+  --background: oklch(1 0 0);
   --foreground: oklch(0 0 0);
   --card: oklch(1 0 0);
   --card-foreground: var(--foreground);
@@ -166,7 +166,7 @@
   --ring: var(--primary);
   --destructive: var(--foreground);
   --destructive-foreground: var(--background);
-  --shadow-card: none;
+  --shadow-card: 0 2px 8px oklch(0 0 0 / 3%);
 }
 @theme inline {
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Noto Sans Thai", system-ui, sans-serif;
@@ -1904,11 +1904,11 @@ select:focus {
 /* Quiet fintech refinement. Reference: Unslop by Damir Sokolovsky,
    https://heydamir.design/unslop, CC BY 4.0. KhitHoon brand takes precedence. */
 :root {
-  --background: oklch(0.9904 0.0065 97.36); /* Ivory #FDFCF7 */
+  --background: oklch(1 0 0); /* Pure white #FFFFFF */
   --primary: oklch(0.482 0.2809 265.22); /* Royal blue #012FFE */
   --secondary: oklch(0.7965 0.1107 242.06);
   --lime: oklch(0.9165 0.2363 124.53);
-  --muted: oklch(0.9846 0.0017 247.84); /* Light gray #F9FAFB */
+  --muted: var(--card); /* White containers and controls */
   --muted-foreground: oklch(0.49 0.006 264);
   --accent: var(--muted);
   --accent-foreground: var(--foreground);
@@ -1920,7 +1920,7 @@ select:focus {
   --balance-border: oklch(1 0 0 / 8%);
   --positive: oklch(0.45 0.105 155);
   --negative: oklch(0.51 0.18 25);
-  --shadow-card: none;
+  --shadow-card: 0 2px 8px oklch(0 0 0 / 3%);
 }
 .dark {
   --background: oklch(0.17 0.005 264);
@@ -2212,16 +2212,16 @@ button svg, .nav-item svg { stroke-width:1.7; }
 
 /* Economy & markets hub — quiet iOS-style layout with staggered motion */
 :root { --ease-spring: cubic-bezier(0.22, 1, 0.36, 1); --up: oklch(0.58 0.15 150); --down: oklch(0.6 0.2 25); }
-body { -webkit-font-smoothing: antialiased; letter-spacing: -0.01em; }
+body { -webkit-font-smoothing: antialiased; letter-spacing: 0; }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 .rise, .fade-row { animation: rise 0.6s var(--ease-spring) both; }
 @media (prefers-reduced-motion: reduce) { .rise, .fade-row { animation: none; } }
 .hub { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 36px; }
-.hub-head h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; margin-top: 4px; }
+.hub-head h1 { font-size: 32px; font-weight: 600; letter-spacing: 0; line-height: 1.1; margin-top: 4px; }
 .hub-date { font-size: 13px; color: var(--muted-foreground); font-weight: 500; }
 .hub-hero { background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 28px; }
 .hub-hero-label { font-size: 13px; color: var(--muted-foreground); }
-.hub-hero-value { font-size: 44px; font-weight: 700; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; margin: 6px 0 10px; }
+.hub-hero-value { font-size: 44px; font-weight: 600; letter-spacing: 0; font-variant-numeric: tabular-nums; margin: 6px 0 10px; }
 .hub-hero p { font-size: 12px; color: var(--muted-foreground); margin-top: 14px; }
 .hub-chip { display: inline-flex; padding: 5px 11px; border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--muted); color: var(--muted-foreground); }
 .hub-chip.up { color: var(--up); background: color-mix(in oklch, var(--up) 12%, transparent); }
@@ -2244,7 +2244,7 @@ a.hub-row:hover { background: var(--muted); } a.hub-row:active { transform: scal
 .hub-num strong { font-size: 16px; font-weight: 600; }
 .hub-chev { color: var(--muted-foreground); }
 .hub-section { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-.hub-section h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+.hub-section h2 { font-size: 20px; font-weight: 600; letter-spacing: 0; }
 .hub-section a { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; font-size: 14px; color: var(--muted-foreground); }
 .hub-rail { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 1fr); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; scrollbar-width: none; }
 .hub-tile { scroll-snap-align: start; background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 10px; transition: transform 0.3s var(--ease-spring); }
@@ -2261,3 +2261,69 @@ a.hub-row:hover { background: var(--muted); } a.hub-row:active { transform: scal
 .hub-cta:active { transform: scale(0.985); }
 .hub-cta span { display: flex; flex-direction: column; gap: 3px; } .hub-cta small { font-size: 13px; color: var(--muted-foreground); }
 @media (max-width: 767px) { .hub { gap: 30px; } .hub-head h1 { font-size: 30px; } .hub-hero { padding: 22px; } .hub-hero-value { font-size: 38px; } .hub-rail { grid-auto-columns: 78%; } }
+
+/* Phase 1: white surfaces and consistent local brand identities. */
+:root {
+  --brand-nvidia: oklch(0.63 0.18 125);
+  --brand-tesla: oklch(0.55 0.22 25);
+  --brand-google: oklch(0.57 0.19 260);
+  --brand-ms-red: oklch(0.65 0.2 35);
+  --brand-ms-green: oklch(0.69 0.19 125);
+  --brand-ms-blue: oklch(0.64 0.16 240);
+  --brand-ms-yellow: oklch(0.82 0.17 85);
+}
+body { line-height: 1.6; font-variant-numeric: tabular-nums lining-nums; }
+input, select, textarea, button { font-family: inherit; font-variant-numeric: inherit; }
+.hub-hero, .hub-tile, .hub-cta, .stock-grid, .live-search,
+.broker-card, .pricing-card, .ai-featured, .ai-ranking-table-wrap,
+.ai-mobile-ranks, .comparison-table, .account-row { box-shadow: var(--shadow-card); }
+.hub-hero { border-radius: 16px; }
+.hub-tile, .hub-cta { border-radius: 12px; }
+.hub-cta { background: var(--card); border: 1px solid var(--border); }
+.trade-panel, .article-art, .art-globe, .art-steps, .art-shield { background: var(--card); }
+.ai-featured-stats { background: var(--card); color: var(--foreground); border-left: 1px solid var(--border); }
+.ai-score-orbit strong { color: var(--foreground); }
+.ai-score-orbit > span, .ai-secondary-stats span, .ai-featured-stats > p { color: var(--muted-foreground); }
+.ai-secondary-stats > div + div { border-color: var(--border); }
+.ai-score-progress, .ai-score-progress::-webkit-progress-bar { background: var(--border); }
+.ai-score-progress::-webkit-progress-value, .ai-score-progress::-moz-progress-bar { background: var(--primary); }
+.hub-tabs { gap: 8px; }
+.hub-tabs button { font-size: 14px; font-weight: 500; padding: 0 8px; }
+.hub-head h1 { line-height: 1.25; }
+.hub-hero-value { line-height: 1.2; margin: 10px 0 12px; }
+.hub-row { border-bottom: 1px solid var(--border); border-radius: 0; padding: 14px 0; }
+.hub-row:last-child { border-bottom: 0; }
+.stock-logo.stock-badge {
+  width: 40px; height: 40px; aspect-ratio: 1; border-radius: 50%;
+  display: inline-flex; justify-content: center; align-items: center; flex-shrink: 0;
+  background: var(--card); color: var(--foreground); border: 1px solid var(--border);
+  box-shadow: var(--shadow-card); overflow: hidden;
+}
+.stock-badge svg { width: 52%; height: 52%; flex: none; }
+.stock-logo.badge-NVDA { color: var(--brand-nvidia); }
+.stock-logo.badge-TSLA { color: var(--brand-tesla); }
+.stock-logo.badge-GOOG, .stock-logo.badge-GOOGL { color: var(--brand-google); }
+.stock-logo.badge-META { color: var(--primary); }
+.brand-ms-red { fill: var(--brand-ms-red); }
+.brand-ms-green { fill: var(--brand-ms-green); }
+.brand-ms-blue { fill: var(--brand-ms-blue); }
+.brand-ms-yellow { fill: var(--brand-ms-yellow); }
+.stock-badge-ticker { font-size: 10px; font-weight: 600; line-height: 1; }
+.stock-badge-ticker-long { font-size: 8px; }
+.hub-circle .stock-badge { width: 56px; height: 56px; }
+.hub-circle .stock-badge-ticker { font-size: 12px; }
+.stock-badge.ai-symbol-mark, .detail-identity > .stock-badge { width: 56px; height: 56px; }
+.detail-identity { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 32px; }
+.detail-identity .page-heading { flex: 1; margin: 0; }
+.table-stock-identity { display: flex; align-items: center; gap: 12px; }
+.table-stock-identity > div { min-width: 0; }
+.ai-mobile-identity { display: flex; align-items: center; gap: 10px; }
+.ai-mobile-identity > div { min-width: 0; }
+.ai-mobile-identity .stock-badge { width: 32px; height: 32px; }
+@media (max-width: 767px) {
+  .ai-featured-stats { border-left: 0; border-top: 1px solid var(--border); }
+  .detail-identity { gap: 12px; }
+  .detail-identity > .stock-badge { width: 44px; height: 44px; }
+  .detail-identity .page-heading h1 { font-size: 24px; }
+  .detail-identity .page-heading button { white-space: normal; height: auto; }
+}
