@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useKhit } from "./provider";
 import { chartPoints, type Stock } from "@/lib/khithoon/data";
 import { useMarket } from "@/lib/khithoon/market";
+import { StockBadge } from "./stock-badge";
 export function Sparkline({ large = false, variant = 0 }: { large?: boolean; variant?: number }) {
   const points = chartPoints
     .map((n, i) => `${i * 10},${130 - n + (variant ? Math.sin(i * variant) * 12 : 0)}`)
@@ -58,7 +59,7 @@ export function StockCard({ stock }: { stock: Stock }) {
           params={{ symbol: stock.symbol }}
           className="flex min-w-0 items-center gap-3"
         >
-          <span className={`stock-logo logo-${stock.symbol}`}>{stock.monogram}</span>
+          <StockBadge symbol={stock.symbol} name={stock.name} />
           <span>
             <strong>{stock.symbol}</strong>
             <span className="block text-xs text-muted-foreground mt-1">{stock.name}</span>

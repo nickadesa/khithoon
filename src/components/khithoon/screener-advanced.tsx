@@ -4,6 +4,7 @@ import { ChevronDown, LayoutGrid, Rows3, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useKhit } from "./provider";
 import { StockCard } from "./shared";
+import { StockBadge } from "./stock-badge";
 import type { Stock } from "@/lib/khithoon/data";
 import { metrics, presets, defaultAdvanced, type Advanced } from "@/lib/khithoon/screener";
 
@@ -198,9 +199,12 @@ export function Results({ list, view }: { list: Stock[]; view: string }) {
             return (
               <tr key={s.symbol}>
                 <td>
-                  <Link to="/stocks/$symbol" params={{ symbol: s.symbol }}>
+                  <Link className="table-stock-identity" to="/stocks/$symbol" params={{ symbol: s.symbol }}>
+                    <StockBadge symbol={s.symbol} name={s.name} />
+                    <div>
                     <strong>{s.symbol}</strong>
                     <span>{s.name}</span>
+                    </div>
                   </Link>
                 </td>
                 <td>{s.pe}</td><td>{x.peg}</td><td>{x.pb}</td><td>{s.yield}%</td>

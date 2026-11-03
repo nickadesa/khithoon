@@ -11,6 +11,7 @@
 
 - KhitHoon uses TanStack file routes with a shared shell and bilingual context; keeps each content page shareable and navigation consistent.
 - Shared semantic surface tokens and Button variants govern frontend chrome, numeric typography and touch targets; keeps every screen consistent without changing investment logic.
+- Stock identities use one shared local SVG/ticker badge across lists, search, detail and AI rankings; ensures consistent recognizable marks without external image requests or guessed company logos.
 - Secondary mobile destinations live in the shared shell's More sheet; keeps bottom navigation focused without removing shareable pages.
 - Stock reference data is browser-safe; live quotes go through a public server function and a shared Query cache so private provider credentials never reach the browser.
 - Watchlists use a Cloud table with user-scoped RLS; the app is research-only with no trading, portfolio or wallet features.
