@@ -10,7 +10,7 @@ import { type CommunityData, mutualFriends, messageSchema } from "@/lib/khithoon
 import { PersonAvatar, SignInPrompt } from "./social-controls";
 import { PostCard } from "./community-feed";
 import { useKhit } from "./provider";
-export function ChatPage({data,friend}:{data:CommunityData;friend?:string}) {
+export function ChatPage({data,friend}:{data:CommunityData;friend?:string | undefined}) {
   const {user,t}=useKhit(),qc=useQueryClient(); const [selected,setSelected]=useState(friend??''),[body,setBody]=useState('');const bottom=useRef<HTMLDivElement>(null);
   const friends=mutualFriends(user?.id??'',data.follows);const active=friends.includes(selected)?selected:null;
   const messages=useQuery({queryKey:['messages',user?.id,active],enabled:!!user&&!!active,refetchInterval:4000,queryFn:async()=>{

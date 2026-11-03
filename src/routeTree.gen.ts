@@ -21,6 +21,7 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ScreenerRouteImport } from './routes/screener'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as WatchlistRouteImport } from './routes/watchlist'
 import { Route as LearnIndexRouteImport } from './routes/learn.index'
 import { Route as LearnIdRouteImport } from './routes/learn.$id'
 import { Route as ProfileUserIdRouteImport } from './routes/profile_.$userId'
@@ -87,6 +88,11 @@ const SettingsRoute = SettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WatchlistRoute = WatchlistRouteImport.update({
+  id: '/watchlist',
+  path: '/watchlist',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LearnIndexRoute = LearnIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -126,6 +132,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/screener': typeof ScreenerRoute
   '/settings': typeof SettingsRoute
+  '/watchlist': typeof WatchlistRoute
   '/learn/$id': typeof LearnIdRoute
   '/profile/$userId': typeof ProfileUserIdRoute
   '/stocks/$symbol': typeof StocksSymbolRoute
@@ -144,6 +151,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/screener': typeof ScreenerRoute
   '/settings': typeof SettingsRoute
+  '/watchlist': typeof WatchlistRoute
   '/learn/$id': typeof LearnIdRoute
   '/profile/$userId': typeof ProfileUserIdRoute
   '/stocks/$symbol': typeof StocksSymbolRoute
@@ -164,6 +172,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/screener': typeof ScreenerRoute
   '/settings': typeof SettingsRoute
+  '/watchlist': typeof WatchlistRoute
   '/learn/$id': typeof LearnIdRoute
   '/profile_/$userId': typeof ProfileUserIdRoute
   '/stocks/$symbol': typeof StocksSymbolRoute
@@ -185,6 +194,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/screener'
     | '/settings'
+    | '/watchlist'
     | '/learn/$id'
     | '/profile/$userId'
     | '/stocks/$symbol'
@@ -203,6 +213,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/screener'
     | '/settings'
+    | '/watchlist'
     | '/learn/$id'
     | '/profile/$userId'
     | '/stocks/$symbol'
@@ -222,6 +233,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/screener'
     | '/settings'
+    | '/watchlist'
     | '/learn/$id'
     | '/profile_/$userId'
     | '/stocks/$symbol'
@@ -242,6 +254,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   ScreenerRoute: typeof ScreenerRoute
   SettingsRoute: typeof SettingsRoute
+  WatchlistRoute: typeof WatchlistRoute
   ProfileUserIdRoute: typeof ProfileUserIdRoute
   StocksSymbolRoute: typeof StocksSymbolRoute
   ApiPublicAiRankingsRoute: typeof ApiPublicAiRankingsRoute
@@ -333,6 +346,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/watchlist': {
+      id: '/watchlist'
+      path: '/watchlist'
+      fullPath: '/watchlist'
+      preLoaderRoute: typeof WatchlistRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/learn/': {
       id: '/learn/'
       path: '/'
@@ -396,6 +416,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   ScreenerRoute: ScreenerRoute,
   SettingsRoute: SettingsRoute,
+  WatchlistRoute: WatchlistRoute,
   ProfileUserIdRoute: ProfileUserIdRoute,
   StocksSymbolRoute: StocksSymbolRoute,
   ApiPublicAiRankingsRoute: ApiPublicAiRankingsRoute,
