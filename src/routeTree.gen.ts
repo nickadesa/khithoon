@@ -13,12 +13,17 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AiTopPicksRouteImport } from './routes/ai-top-picks'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BrokersRouteImport } from './routes/brokers'
+import { Route as ChatRouteImport } from './routes/chat'
+import { Route as CommunityRouteImport } from './routes/community'
 import { Route as LearnRouteImport } from './routes/learn'
 import { Route as PricingRouteImport } from './routes/pricing'
+import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ScreenerRouteImport } from './routes/screener'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as LearnIndexRouteImport } from './routes/learn.index'
 import { Route as LearnIdRouteImport } from './routes/learn.$id'
+import { Route as ProfileUserIdRouteImport } from './routes/profile_.$userId'
 import { Route as StocksSymbolRouteImport } from './routes/stocks.$symbol'
 import { Route as ApiPublicAiRankingsRouteImport } from './routes/api/public/ai-rankings'
 
@@ -42,6 +47,16 @@ const BrokersRoute = BrokersRouteImport.update({
   path: '/brokers',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ChatRoute = ChatRouteImport.update({
+  id: '/chat',
+  path: '/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CommunityRoute = CommunityRouteImport.update({
+  id: '/community',
+  path: '/community',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LearnRoute = LearnRouteImport.update({
   id: '/learn',
   path: '/learn',
@@ -50,6 +65,11 @@ const LearnRoute = LearnRouteImport.update({
 const PricingRoute = PricingRouteImport.update({
   id: '/pricing',
   path: '/pricing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -62,6 +82,11 @@ const ScreenerRoute = ScreenerRouteImport.update({
   path: '/screener',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LearnIndexRoute = LearnIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -71,6 +96,11 @@ const LearnIdRoute = LearnIdRouteImport.update({
   id: '/$id',
   path: '/$id',
   getParentRoute: () => LearnRoute,
+} as any)
+const ProfileUserIdRoute = ProfileUserIdRouteImport.update({
+  id: '/profile_/$userId',
+  path: '/profile/$userId',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const StocksSymbolRoute = StocksSymbolRouteImport.update({
   id: '/stocks/$symbol',
@@ -88,11 +118,16 @@ export interface FileRoutesByFullPath {
   '/ai-top-picks': typeof AiTopPicksRoute
   '/auth': typeof AuthRoute
   '/brokers': typeof BrokersRoute
+  '/chat': typeof ChatRoute
+  '/community': typeof CommunityRoute
   '/learn': typeof LearnRouteWithChildren
   '/pricing': typeof PricingRoute
+  '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
   '/screener': typeof ScreenerRoute
+  '/settings': typeof SettingsRoute
   '/learn/$id': typeof LearnIdRoute
+  '/profile/$userId': typeof ProfileUserIdRoute
   '/stocks/$symbol': typeof StocksSymbolRoute
   '/learn/': typeof LearnIndexRoute
   '/api/public/ai-rankings': typeof ApiPublicAiRankingsRoute
@@ -102,10 +137,15 @@ export interface FileRoutesByTo {
   '/ai-top-picks': typeof AiTopPicksRoute
   '/auth': typeof AuthRoute
   '/brokers': typeof BrokersRoute
+  '/chat': typeof ChatRoute
+  '/community': typeof CommunityRoute
   '/pricing': typeof PricingRoute
+  '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
   '/screener': typeof ScreenerRoute
+  '/settings': typeof SettingsRoute
   '/learn/$id': typeof LearnIdRoute
+  '/profile/$userId': typeof ProfileUserIdRoute
   '/stocks/$symbol': typeof StocksSymbolRoute
   '/learn': typeof LearnIndexRoute
   '/api/public/ai-rankings': typeof ApiPublicAiRankingsRoute
@@ -116,11 +156,16 @@ export interface FileRoutesById {
   '/ai-top-picks': typeof AiTopPicksRoute
   '/auth': typeof AuthRoute
   '/brokers': typeof BrokersRoute
+  '/chat': typeof ChatRoute
+  '/community': typeof CommunityRoute
   '/learn': typeof LearnRouteWithChildren
   '/pricing': typeof PricingRoute
+  '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
   '/screener': typeof ScreenerRoute
+  '/settings': typeof SettingsRoute
   '/learn/$id': typeof LearnIdRoute
+  '/profile_/$userId': typeof ProfileUserIdRoute
   '/stocks/$symbol': typeof StocksSymbolRoute
   '/learn/': typeof LearnIndexRoute
   '/api/public/ai-rankings': typeof ApiPublicAiRankingsRoute
@@ -132,11 +177,16 @@ export interface FileRouteTypes {
     | '/ai-top-picks'
     | '/auth'
     | '/brokers'
+    | '/chat'
+    | '/community'
     | '/learn'
     | '/pricing'
+    | '/profile'
     | '/reset-password'
     | '/screener'
+    | '/settings'
     | '/learn/$id'
+    | '/profile/$userId'
     | '/stocks/$symbol'
     | '/learn/'
     | '/api/public/ai-rankings'
@@ -146,10 +196,15 @@ export interface FileRouteTypes {
     | '/ai-top-picks'
     | '/auth'
     | '/brokers'
+    | '/chat'
+    | '/community'
     | '/pricing'
+    | '/profile'
     | '/reset-password'
     | '/screener'
+    | '/settings'
     | '/learn/$id'
+    | '/profile/$userId'
     | '/stocks/$symbol'
     | '/learn'
     | '/api/public/ai-rankings'
@@ -159,11 +214,16 @@ export interface FileRouteTypes {
     | '/ai-top-picks'
     | '/auth'
     | '/brokers'
+    | '/chat'
+    | '/community'
     | '/learn'
     | '/pricing'
+    | '/profile'
     | '/reset-password'
     | '/screener'
+    | '/settings'
     | '/learn/$id'
+    | '/profile_/$userId'
     | '/stocks/$symbol'
     | '/learn/'
     | '/api/public/ai-rankings'
@@ -174,10 +234,15 @@ export interface RootRouteChildren {
   AiTopPicksRoute: typeof AiTopPicksRoute
   AuthRoute: typeof AuthRoute
   BrokersRoute: typeof BrokersRoute
+  ChatRoute: typeof ChatRoute
+  CommunityRoute: typeof CommunityRoute
   LearnRoute: typeof LearnRouteWithChildren
   PricingRoute: typeof PricingRoute
+  ProfileRoute: typeof ProfileRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ScreenerRoute: typeof ScreenerRoute
+  SettingsRoute: typeof SettingsRoute
+  ProfileUserIdRoute: typeof ProfileUserIdRoute
   StocksSymbolRoute: typeof StocksSymbolRoute
   ApiPublicAiRankingsRoute: typeof ApiPublicAiRankingsRoute
 }
@@ -212,6 +277,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BrokersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/chat': {
+      id: '/chat'
+      path: '/chat'
+      fullPath: '/chat'
+      preLoaderRoute: typeof ChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/community': {
+      id: '/community'
+      path: '/community'
+      fullPath: '/community'
+      preLoaderRoute: typeof CommunityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/learn': {
       id: '/learn'
       path: '/learn'
@@ -224,6 +303,13 @@ declare module '@tanstack/react-router' {
       path: '/pricing'
       fullPath: '/pricing'
       preLoaderRoute: typeof PricingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -240,6 +326,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ScreenerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/learn/': {
       id: '/learn/'
       path: '/'
@@ -253,6 +346,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/learn/$id'
       preLoaderRoute: typeof LearnIdRouteImport
       parentRoute: typeof LearnRoute
+    }
+    '/profile_/$userId': {
+      id: '/profile_/$userId'
+      path: '/profile/$userId'
+      fullPath: '/profile/$userId'
+      preLoaderRoute: typeof ProfileUserIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/stocks/$symbol': {
       id: '/stocks/$symbol'
@@ -288,10 +388,15 @@ const rootRouteChildren: RootRouteChildren = {
   AiTopPicksRoute: AiTopPicksRoute,
   AuthRoute: AuthRoute,
   BrokersRoute: BrokersRoute,
+  ChatRoute: ChatRoute,
+  CommunityRoute: CommunityRoute,
   LearnRoute: LearnRouteWithChildren,
   PricingRoute: PricingRoute,
+  ProfileRoute: ProfileRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ScreenerRoute: ScreenerRoute,
+  SettingsRoute: SettingsRoute,
+  ProfileUserIdRoute: ProfileUserIdRoute,
   StocksSymbolRoute: StocksSymbolRoute,
   ApiPublicAiRankingsRoute: ApiPublicAiRankingsRoute,
 }
