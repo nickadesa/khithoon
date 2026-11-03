@@ -12,7 +12,7 @@
 - KhitHoon uses TanStack file routes with a shared shell and bilingual context; keeps each content page shareable and navigation consistent.
 - Shared semantic surface tokens and Button variants govern frontend chrome, numeric typography and touch targets; keeps every screen consistent without changing investment logic.
 - Stock identities use one shared local SVG/ticker badge across lists, search, detail and AI rankings; ensures consistent recognizable marks without external image requests or guessed company logos.
-- Secondary mobile destinations live in the shared shell's More sheet; keeps bottom navigation focused without removing shareable pages.
+- Secondary destinations live in the header profile menu and desktop sidebar; keeps the four main mobile destinations focused without removing shareable pages.
 - Stock reference data is browser-safe; live quotes go through a public server function and a shared Query cache so private provider credentials never reach the browser.
 - Watchlists use a Cloud table with user-scoped RLS; the app is research-only with no trading, portfolio or wallet features.
 - Unconfigured live quotes display unavailable values, and illustrative charts and ratios are explicitly labeled; never imply static examples are current prices.
@@ -20,3 +20,7 @@
 - AI rankings are immutable public snapshots generated only by a cron-authenticated bounded job with a database lease and persisted terminal pause; page visits only read cached research to avoid duplicate AI charges.
 - AI scores use code-calculated weighted qualitative dimensions; upside requires a verified target and dated quote, preventing invented return forecasts when evidence is missing.
 - Any-ticker US search and detail quotes go through public server functions (search.functions.ts); curated sample stocks keep illustrative ratios, other tickers show live price fields only, so ratios are never invented.
+- Social writes use the generated browser client with owner-scoped RLS; public loader functions project only public profiles and posts, never account emails.
+- Direct messages require mutual follows in both SELECT and INSERT database policies; UI checks are not the privacy boundary.
+- Community images use a private storage bucket with published-post read policies and temporary signed URLs; unpublished uploads are owner-only.
+- Ranking publication sorts code-calculated scores and persists the bounded shortlist; legacy snapshots are read as a sorted shortlist without re-running AI.

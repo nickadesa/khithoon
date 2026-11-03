@@ -7,7 +7,7 @@ import { useKhit } from "./provider";
 import { PageHeading } from "./shared";
 import { toast } from "sonner";
 export function Auth({ reset = false }: { reset?: boolean }) {
-  const { t, user, reload } = useKhit();
+  const { t, user, reload, signOut, signingOut } = useKhit();
   const [mode, setMode] = useState<"signin" | "signup" | "forgot">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -66,10 +66,8 @@ export function Auth({ reset = false }: { reset?: boolean }) {
           </Button>
           <Button
             variant="outline"
-            onClick={async () => {
-              await supabase.auth.signOut();
-              await reload();
-            }}
+            disabled={signingOut}
+            onClick={() => void signOut()}
           >
             {t("Sign out", "ออกจากระบบ")}
           </Button>

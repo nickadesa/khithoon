@@ -11,15 +11,19 @@ import {
   Globe,
   PanelLeftClose,
   Ellipsis,
+  MessageCircle,
+  Bot,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle, SheetClose } from "@/components/ui/sheet";
 import { useKhit } from "./provider";
 import logo from "@/assets/khithoon-logo.png";
+import { ProfileMenu } from "./profile-menu";
 const navigation = [
-  { to: "/", en: "Overview", th: "ภาพรวม", icon: Home },
-  { to: "/screener", en: "Stock screener", th: "ค้นหาหุ้น", icon: SlidersHorizontal },
-  { to: "/ai-top-picks", en: "AI Top Picks", th: "หุ้นเด่น AI", icon: Sparkles },
+  { to: "/", en: "Markets", th: "ตลาด", icon: Globe },
+  { to: "/ai-top-picks", en: "AI Top 10", th: "AI Top 10", icon: Bot },
+  { to: "/community", en: "Community", th: "คอมมูนิตี้", icon: MessageCircle },
+  { to: "/screener", en: "Search", th: "ค้นหา", icon: Search },
   { to: "/brokers", en: "Compare brokers", th: "เปรียบเทียบโบรกเกอร์", icon: ArrowLeftRight },
   { to: "/learn", en: "Learn to invest", th: "เรียนรู้การลงทุน", icon: BookOpen },
 ] as const;
@@ -105,9 +109,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             >
               <Bell />
             </Button>
-            <Link to="/auth" className="user-avatar" aria-label="Account">
-              {user ? user.email?.slice(0, 1).toUpperCase() : "K"}
-            </Link>
+            <ProfileMenu />
           </div>
         </header>
         <main>{children}</main>
@@ -124,7 +126,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
       <nav className="bottom-nav">
         {navigation
-          .filter((n) => n.to === "/" || n.to === "/screener" || n.to === "/ai-top-picks")
+          .filter((n) => n.to === "/" || n.to === "/screener" || n.to === "/ai-top-picks" || n.to === "/community")
           .map((n) => (
             <Link key={n.to} to={n.to} className={path === n.to ? "active" : ""}>
               <n.icon size={21} />
@@ -140,7 +142,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </span>
             </Link>
           ))}
-        <Sheet>
+        {false && <Sheet>
           <SheetTrigger asChild>
             <Button variant="ghost" className={`bottom-more ${["/brokers", "/learn", "/pricing"].some((to) => path.startsWith(to)) ? "active" : ""}`}>
               <Ellipsis size={21} />
@@ -164,7 +166,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </SheetClose>
             </nav>
           </SheetContent>
-        </Sheet>
+        </Sheet>}
       </nav>
     </div>
   );
