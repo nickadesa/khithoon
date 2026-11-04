@@ -1,5 +1,7 @@
 import { languages, type Language } from "./preferences";
 import extraCatalog from "./translations-extra.json";
+import cjkCatalog from "./translations-cjk.json";
+const cjk: Record<string, readonly string[]> = cjkCatalog;
 const extra: Record<string, readonly string[]> = extraCatalog;
 export const translations: Record<string, readonly [string, string, string]> = {
   "Today in markets": ["오늘의 시장", "今日市场", "今日のマーケット"],
@@ -120,5 +122,5 @@ export function translate(lang: Language, en: string, th = en): string {
   const locale = languages.find(l => l.code === lang)?.locale ?? "en-US";
   if (en === "en-US" || en === "en-GB") return locale;
   const index = lang === "ko" ? 0 : lang === "zh" ? 1 : 2;
-  return translations[en]?.[index] ?? extra[en]?.[index + 1] ?? en;
+  return translations[en]?.[index] ?? cjk[en]?.[index] ?? extra[en]?.[index + 1] ?? en;
 }
