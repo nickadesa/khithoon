@@ -13,7 +13,7 @@ import { PersonAvatar, FollowButton, SignInPrompt } from "./social-controls";
 import { StockBadge } from "./stock-badge";
 
 export function PostCard({ post, data, compact = false }: { post: CommunityPost; data: CommunityData; compact?: boolean }) {
-  const { user, t, lang } = useKhit(), qc = useQueryClient();
+  const { user, t, locale } = useKhit(), qc = useQueryClient();
   const [sharing, setSharing] = useState(false);
   const name = data.profiles.find((p) => p.id === post.user_id)?.display_name ?? "Investor";
   const friends = mutualFriends(user?.id ?? "",data.follows);
@@ -28,8 +28,8 @@ export function PostCard({ post, data, compact = false }: { post: CommunityPost;
   }, onSuccess: () => { setSharing(false); toast.success(t("Post sent", "ส่งโพสต์แล้ว")); void qc.invalidateQueries({queryKey:["messages"]}); }, onError: (e) => toast.error(e.message) });
   const remove = useMutation({ mutationFn: async () => { if(!user) return; const r=await supabase.from("community_posts").delete().eq("id",post.id).eq("user_id",user.id); if(r.error) throw r.error; if(post.image_path) await supabase.storage.from("community-images").remove([post.image_path]); }, onSuccess:()=>qc.invalidateQueries({queryKey:["community"]}), onError:(e)=>toast.error(e.message) });
   return <article className={`community-post ${compact ? "compact-post" : ""}`}>
-    <header className="post-header"><Link to="/profile/$userId" params={{userId:post.user_id}} className="post-author"><PersonAvatar name={name}/><span><strong>{name}</strong><time>{new Intl.DateTimeFormat(lang==='th'?'th-TH':'en-GB',{dateStyle:'medium',timeStyle:'short'}).format(new Date(post.created_at))}</time></span></Link>{!compact && <FollowButton id={post.user_id} data={data}/>}</header>
-    <span className={`sentiment-badge ${post.sentiment}`}><i/>{post.sentiment==='bullish'?'Bullish':'Bearish'}</span>
+    <header className="post-header"><Link to="/profile/$userId" params={{userId:post.user_id}} className="post-author"><PersonAvatar name={name}/><span><strong>{name}</strong><time>{new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeStyle:'short'}).format(new Date(post.created_at))}</time></span></Link>{!compact && <FollowButton id={post.user_id} data={data}/>}</header>
+    <span className={`sentiment-badge ${post.sentiment}`}><i/>{post.sentiment==='bullish'?t('Bullish','มุมมองบวก'):t('Bearish','มุมมองลบ')}</span>
     <p className="post-body">{post.body}</p>
     <div className="post-cashtags">{cashtags(post.body).map((symbol)=><Link key={symbol} to="/stocks/$symbol" params={{symbol}}><StockBadge symbol={symbol}/><span>${symbol}</span></Link>)}</div>
     {post.image_url && <img className="post-image" src={post.image_url} alt={t("Image attached to post", "รูปประกอบโพสต์")} loading="lazy"/>}

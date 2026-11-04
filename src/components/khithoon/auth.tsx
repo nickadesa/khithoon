@@ -20,12 +20,12 @@ export function Auth({ reset = false }: { reset?: boolean }) {
     let error;
     if (reset) {
       ({ error } = await supabase.auth.updateUser({ password }));
-      if (!error) setMessage("Password updated. You can now sign in.");
+      if (!error) setMessage(t("Password updated. You can now sign in.","อัปเดตรหัสผ่านแล้ว เข้าสู่ระบบได้เลย"));
     } else if (mode === "signin") {
       ({ error } = await supabase.auth.signInWithPassword({ email, password }));
       if (!error) {
         await reload();
-        setMessage("Signed in successfully.");
+        setMessage(t("Signed in successfully.","เข้าสู่ระบบสำเร็จ"));
       }
     } else if (mode === "signup") {
       const r = await supabase.auth.signUp({
@@ -34,12 +34,12 @@ export function Auth({ reset = false }: { reset?: boolean }) {
         options: { emailRedirectTo: window.location.origin + "/auth" },
       });
       error = r.error;
-      if (!error) setMessage("Check your email to confirm your account.");
+      if (!error) setMessage(t("Check your email to confirm your account.","ตรวจอีเมลเพื่อยืนยันบัญชี"));
     } else {
       ({ error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: window.location.origin + "/reset-password",
       }));
-      if (!error) setMessage("Check your email for a reset link.");
+      if (!error) setMessage(t("Check your email for a reset link.","ตรวจอีเมลเพื่อรับลิงก์รีเซ็ต"));
     }
     if (error) setMessage(error.message);
     setBusy(false);
