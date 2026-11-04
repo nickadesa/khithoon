@@ -1,4 +1,5 @@
 # KhitHoon
+- [ ] Apple fluid motion: immediate press feedback, interruptible spring surfaces, native momentum/edge scrolling and reduced-motion verification.
 - [ ] Phase 2–5: four-tab navigation, profile menu and editable profiles/settings.
 - [ ] AI Top 10 and daily macro poll with saved votes and aggregate results.
 - [ ] Public community micro-posts (280 characters, one image, sentiment, cashtags, reactions).
