@@ -19,6 +19,8 @@ import { Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle, SheetClose 
 import { useKhit } from "./provider";
 import logo from "@/assets/khithoon-logo.png";
 import { ProfileMenu } from "./profile-menu";
+import { GlassQuickToggle, LanguagePicker } from "./preferences";
+import { GlassMaterial } from "./glass-material";
 const navigation = [
   { to: "/", en: "Markets", th: "ตลาด", icon: Globe },
   { to: "/ai-top-picks", en: "AI Top 10", th: "AI Top 10", icon: Bot },
@@ -28,10 +30,13 @@ const navigation = [
   { to: "/learn", en: "Learn to invest", th: "เรียนรู้การลงทุน", icon: BookOpen },
 ] as const;
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const { t, lang, setLang, user } = useKhit();
+  const { t } = useKhit();
   const path = useLocation().pathname;
+  const mainNavigation = navigation.slice(0, 4);
+  const activeTab = Math.max(0, mainNavigation.findIndex(n => n.to === path));
   return (
     <div className="app-shell">
+      <GlassMaterial />
       <aside className="sidebar">
         <Link to="/" className="brand">
           <img src={logo} width={1100} height={215} alt="KhitHoon" />
@@ -88,15 +93,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <span>{t("Search stocks", "ค้นหาหุ้น")}</span>
               </Link>
             </Button>
-            <Button
-              variant="ghost"
-              className="language-button"
-              onClick={() => setLang(lang === "en" ? "th" : "en")}
-              aria-label="Switch language"
-            >
-              <Globe />
-              <span>{lang === "en" ? "EN" : "TH"}</span>
-            </Button>
+            <GlassQuickToggle />
+            <LanguagePicker compact />
             <Button
               variant="ghost"
               size="icon"
@@ -124,11 +122,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <span>{t("Made for Thai investors", "เพื่อผู้ลงทุนไทย")} ↗</span>
         </footer>
       </div>
-      <nav className="bottom-nav">
-        {navigation
-          .filter((n) => n.to === "/" || n.to === "/screener" || n.to === "/ai-top-picks" || n.to === "/community")
+      <nav className="bottom-nav" aria-label={t("Markets", "ตลาด")} style={{ '--dock-index': activeTab } as React.CSSProperties}>
+        <span className="dock-lens" aria-hidden="true"/>
+        {mainNavigation
           .map((n) => (
-            <Link key={n.to} to={n.to} className={path === n.to ? "active" : ""}>
+            <Link key={n.to} to={n.to} className={path === n.to ? "active" : ""} aria-current={path === n.to ? "page" : undefined}>
               <n.icon size={21} />
               <span>
                 {t(n.en, n.th)}

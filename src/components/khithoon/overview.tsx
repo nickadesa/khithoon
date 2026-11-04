@@ -38,12 +38,12 @@ function fmt(n: number) {
 }
 
 export function Overview() {
-  const { t } = useKhit();
+  const { t, locale } = useKhit();
   const market = useMarket();
   const [tab, setTab] = useState<(typeof tabs)[number]["id"]>("equity");
   const q = (s: string) => market.quotes.find((x) => x.symbol === s);
   const lead = q("SPY");
-  const today = new Date().toLocaleDateString(t("en-US", "th-TH"), { weekday: "long", day: "numeric", month: "long" });
+  const today = new Date().toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" });
 
   return (
     <div className="hub page-content">
@@ -58,7 +58,7 @@ export function Overview() {
         <span className={`hub-chip ${lead ? (lead.change >= 0 ? "up" : "down") : ""}`}>
           {lead ? `${lead.change > 0 ? "+" : ""}${lead.change.toFixed(2)}%` : t("Quote unavailable", "ยังไม่มีราคา")}
         </span>
-        <p>{lead?.datetime ? t(`Latest available · ${lead.datetime}`, `ข้อมูลล่าสุด · ${lead.datetime}`) : t("Prices appear when the data provider responds.", "ราคาจะแสดงเมื่อผู้ให้บริการข้อมูลตอบกลับ")}</p>
+        <p>{lead?.datetime ? `${t("Latest available", "ข้อมูลล่าสุด")} · ${lead.datetime}` : t("Prices appear when the data provider responds.", "ราคาจะแสดงเมื่อผู้ให้บริการข้อมูลตอบกลับ")}</p>
       </section>
 
       <section className="rise" style={{ animationDelay: "120ms" }}>
@@ -123,7 +123,7 @@ export function Overview() {
           {articles.map((a, i) => (
             <Link to="/learn/$id" params={{ id: a.id }} className="hub-row" key={a.id}>
               <span className="hub-rank">{i + 1}</span>
-              <span className="hub-name"><strong>{t(a.title, a.thai)}</strong><small>{a.category} · {a.minutes} {t("min", "นาที")}</small></span>
+              <span className="hub-name"><strong>{t(a.title, a.thai)}</strong><small>{t(a.category,a.category)} · {a.minutes} {t("min", "นาที")}</small></span>
               <ChevronRight size={16} className="hub-chev" />
             </Link>
           ))}

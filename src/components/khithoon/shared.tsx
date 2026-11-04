@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Plus, Star } from "lucide-react";
+import { ArrowUpRight, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useKhit } from "./provider";
 import { chartPoints, type Stock } from "@/lib/khithoon/data";
@@ -59,7 +59,7 @@ export function StockCard({ stock }: { stock: Stock }) {
           params={{ symbol: stock.symbol }}
           className="flex min-w-0 items-center gap-3"
         >
-          <StockBadge symbol={stock.symbol} name={stock.name} />
+          <span className="stock-badge-wrap"><StockBadge symbol={stock.symbol} name={stock.name}/><span className="stock-country-mark" aria-label={stock.market}>{stock.market === "US" ? "🇺🇸" : "🇹🇭"}</span></span>
           <span>
             <strong>{stock.symbol}</strong>
             <span className="block text-xs text-muted-foreground mt-1">{stock.name}</span>
@@ -68,13 +68,14 @@ export function StockCard({ stock }: { stock: Stock }) {
         <Button
           variant="ghost"
           size="icon"
+          aria-pressed={watchlist.includes(stock.symbol)}
           aria-label={`${watchlist.includes(stock.symbol) ? "Remove" : "Add"} ${stock.symbol} ${t("watchlist", "รายการเฝ้าดู")}`}
           onClick={() => void toggleWatch(stock.symbol)}
         >
           {watchlist.includes(stock.symbol) ? (
-            <Star className="fill-primary text-primary" />
+            <Heart className="fill-primary text-primary" />
           ) : (
-            <Plus />
+            <Heart />
           )}
         </Button>
       </div>

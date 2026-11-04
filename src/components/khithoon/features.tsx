@@ -68,7 +68,7 @@ export function Screener({
         <select value={filters.sector} onChange={(e) => update({ sector: e.target.value })}>
           {["All sectors", "Technology", "Communication", "Consumer", "Financials", "Energy", "Healthcare"].map(
             (s) => (
-              <option key={s}>{s}</option>
+              <option key={s} value={s}>{t(s,s)}</option>
             ),
           )}
         </select>
@@ -113,10 +113,10 @@ export function Screener({
         </div>
         <div className="segment">
           <Button variant={filters.market === "US" ? "default" : "ghost"} onClick={() => update({ market: "US" })}>
-            {t("US", "สหรัฐฯ")}
+            <span aria-hidden="true">🇺🇸</span>{t("US", "สหรัฐฯ")}
           </Button>
           <Button variant={filters.market === "TH" ? "default" : "ghost"} onClick={() => update({ market: "TH" })}>
-            {t("Thai", "ไทย")}
+            <span aria-hidden="true">🇹🇭</span>{t("Thai", "ไทย")}
           </Button>
         </div>
       </div>
@@ -386,7 +386,7 @@ export function StockDetail({ symbol }: { symbol: string }) {
           {s && (
             <>
               <SectionHeading title={t("About the company", "เกี่ยวกับบริษัท")} />
-              <p className="company-description">{s.description}</p>
+              <p className="company-description">{t(s.description,s.description)}</p>
             </>
           )}
           <SectionHeading
@@ -464,7 +464,7 @@ export function Brokers() {
           <article className="broker-card" key={name}>
             <div className="broker-logo">{name}</div>
             <h2>{name}</h2>
-            <p>{sub}</p>
+            <p>{t(sub ?? '',sub ?? '')}</p>
             <Button asChild variant="outline">
               <a href={url} target="_blank" rel="noreferrer">
                 {t("Official broker details", "ดูข้อมูลทางการ")}
@@ -483,9 +483,9 @@ export function Brokers() {
         </div>
         {rows.map(([name, dime, webull]) => (
           <div className="comparison-row" key={name}>
-            <span>{name}</span>
-            <span>{dime}</span>
-            <span>{webull}</span>
+            <span>{t(name??'',name??'')}</span>
+            <span>{t(dime??'',dime??'')}</span>
+            <span>{t(webull??'',webull??'')}</span>
           </div>
         ))}
       </div>
@@ -510,7 +510,7 @@ export function Learn({ id }: { id?: string }) {
         {a ? (
           <>
             <PageHeading
-              eyebrow={`${a.category} · ${a.minutes} min`}
+              eyebrow={`${t(a.category,a.category)} · ${a.minutes} ${t("min", "นาที")}`}
               title={t(a.title, a.thai)}
               description={t(
                 "KhitHoon knowledge · Investing essentials",
@@ -526,13 +526,13 @@ export function Learn({ id }: { id?: string }) {
                     ["เริ่มต้นด้วยแผน", "รู้จักทางเลือก", "มองระยะยาว"][i] || "เรียนรู้ต่อไป",
                   )}
                 </h2>
-                <p>{p}</p>
+                <p>{t(p,p)}</p>
               </section>
             ))}
-            <p className="data-note">Educational content, not personal financial advice.</p>
+            <p className="data-note">{t("Educational content, not personal financial advice.","เนื้อหาเพื่อการศึกษา ไม่ใช่คำแนะนำทางการเงินส่วนบุคคล")}</p>
           </>
         ) : (
-          <h1>Guide not found</h1>
+          <h1>{t("Guide not found","ไม่พบคู่มือนี้")}</h1>
         )}
       </div>
     );
@@ -554,7 +554,7 @@ export function Learn({ id }: { id?: string }) {
               <span className="art-tag">K / Learn</span>
             </div>
             <div className="article-info">
-              <span className="eyebrow">{a.category}</span>
+              <span className="eyebrow">{t(a.category,a.category)}</span>
               <h3>{t(a.title, a.thai)}</h3>
               <div>
                 {a.minutes} {t("min read", "นาที")}
@@ -591,14 +591,14 @@ export function Pricing() {
       <div className="pricing-grid">
         {[false, true].map((premium) => (
           <article className={`pricing-card ${premium ? "featured" : ""}`} key={String(premium)}>
-            <span className="eyebrow">{premium ? "Additional research" : "Essential tools"}</span>
-            <h2>{premium ? "Premium" : "Free"}</h2>
+            <span className="eyebrow">{premium ? t("Additional research","บทวิเคราะห์เพิ่มเติม") : t("Essential tools","เครื่องมือพื้นฐาน")}</span>
+            <h2>{premium ? "Premium" : t("Free","ฟรี")}</h2>
             <div className="plan-price">{premium ? t("Coming soon", "เร็ว ๆ นี้") : "฿0"}</div>
             <p>
               {premium
                 ? t(
-                    `${annual ? "Yearly" : "Monthly"} pricing to be announced.`,
-                    `${annual ? "ราคาแบบรายปี" : "ราคาแบบรายเดือน"} จะแจ้งให้ทราบเร็ว ๆ นี้`,
+                    annual ? "Yearly pricing to be announced." : "Monthly pricing to be announced.",
+                    annual ? "ราคาแบบรายปีจะแจ้งให้ทราบเร็ว ๆ นี้" : "ราคาแบบรายเดือนจะแจ้งให้ทราบเร็ว ๆ นี้",
                   )
                 : t("Core investing tools at no charge", "เริ่มต้นได้ง่าย ฟรีเสมอ")}
             </p>
@@ -621,7 +621,7 @@ export function Pricing() {
               ).map((f) => (
                 <li key={f}>
                   <Check size={17} />
-                  {f}
+                  {t(f,f)}
                 </li>
               ))}
             </ul>

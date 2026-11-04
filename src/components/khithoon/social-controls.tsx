@@ -21,4 +21,4 @@ export function FollowButton({ id, data }: { id: string; data: CommunityData }) 
   if (!user) return <Button asChild variant="outline" size="sm"><Link to="/auth">{t("Follow", "ติดตาม")}</Link></Button>;
   return <Button variant={following ? "outline" : "default"} size="sm" disabled={mutation.isPending} aria-pressed={following} onClick={() => mutation.mutate()}>{following ? t("Unfollow", "เลิกติดตาม") : t("Follow", "ติดตาม")}</Button>;
 }
-export function SignInPrompt({ text }: { text: string }) { return <div className="social-empty"><p>{text}</p><Button asChild><Link to="/auth">Sign in · เข้าสู่ระบบ</Link></Button></div>; }
+export function SignInPrompt({ text }: { text: string }) { const {t}=useKhit(); return <div className="social-empty"><p>{text}</p><Button asChild><Link to="/auth">{t('Sign in','เข้าสู่ระบบ')}</Link></Button></div>; }
