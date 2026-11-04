@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { KhitProvider } from "@/components/khithoon/provider";
 import { AppShell } from "@/components/khithoon/shell";
+import { FluidMotion } from "@/components/khithoon/fluid-motion";
 import { Toaster } from "sonner";
 import { Button } from "@/components/ui/button";
 import { marketQuery } from "@/lib/khithoon/market";
@@ -131,6 +132,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <FluidMotion />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <KhitProvider>
         <AppShell>
