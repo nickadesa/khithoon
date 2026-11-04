@@ -464,7 +464,7 @@ export function Brokers() {
           <article className="broker-card" key={name}>
             <div className="broker-logo">{name}</div>
             <h2>{name}</h2>
-            <p>{t(sub,sub)}</p>
+            <p>{t(sub ?? '',sub ?? '')}</p>
             <Button asChild variant="outline">
               <a href={url} target="_blank" rel="noreferrer">
                 {t("Official broker details", "ดูข้อมูลทางการ")}
