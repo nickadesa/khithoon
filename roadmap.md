@@ -1,6 +1,7 @@
 # KhitHoon
-- [ ] Optional Glisse liquid glass with persistent header/settings toggle and spring dock; restyle all shared surfaces to BoardUI/Toss.
-- [ ] Persist English-default five-language selection in settings/profile; translate UI and verify CJK layouts.
+- [x] Optional Glisse glass with persistent header/settings/profile toggle, spring dock and shared BoardUI/Toss surfaces; verified stock-card/sheet material and opaque white fallback.
+- [x] English-default five-language preferences persist in settings/profile; verified selection of all five languages and CJK mobile layouts.
+- [ ] Finish full translation coverage: some long guides, financial detail labels and saved AI methodology remain in original language; current catalog covers navigation, primary screens and many controls, not every sentence.
 - [x] Apple fluid motion: verified immediate 0.97 press, spring release, sheet cancellation/reopening, desktop/mobile layout and reduced motion; native momentum/rubberband enabled, physical iPhone feel requires device verification.
 - [ ] Phase 2–5: four-tab navigation, profile menu and editable profiles/settings.
 - [ ] AI Top 10 and daily macro poll with saved votes and aggregate results.
