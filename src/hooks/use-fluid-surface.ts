@@ -1,11 +1,10 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 import { surfaceSpringEasing } from "@/lib/khithoon/motion";
 
 /** Retarget from the visible position, including an open/close reversal mid-flight. */
 export function useFluidSurface() {
-  const ref = useRef<HTMLDivElement>(null);
+  const [element, setElement] = useState<HTMLDivElement | null>(null);
   useEffect(() => {
-    const element = ref.current;
     if (!element) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let animation: Animation | undefined;
@@ -38,6 +37,6 @@ export function useFluidSurface() {
       reduced.removeEventListener("change", update);
       animation?.cancel();
     };
-  }, []);
-  return ref;
+  }, [element]);
+  return setElement;
 }

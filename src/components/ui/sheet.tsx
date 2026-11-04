@@ -61,7 +61,7 @@ const SheetContent = React.forwardRef<
 >(({ side = "right", className, children, ...props }, ref) => {
   const motionRef = useFluidSurface();
   const attachRef = React.useCallback((node: HTMLDivElement | null) => {
-    motionRef.current = node;
+    motionRef(node);
     if (typeof ref === "function") ref(node);
     else if (ref) ref.current = node;
   }, [ref, motionRef]);

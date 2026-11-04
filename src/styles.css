@@ -2466,6 +2466,9 @@ a[href] { display: inline-block; }
 [data-fluid-side="bottom"] { --fluid-hidden-x: 0px; --fluid-hidden-y: 100%; }
 [data-fluid-surface="popover"] { transform-origin: var(--radix-popover-content-transform-origin); }
 [data-fluid-surface="dialog"] { max-height: calc(100dvh - 32px); overflow-y: auto; }
+/* Presence lifetime only; visual position is controlled by the retargetable animation. */
+@keyframes fluid-presence { from { visibility: visible; } to { visibility: visible; } }
+[data-fluid-surface][data-state="closed"] { animation: fluid-presence 220ms linear !important; }
 [data-state][class*="animate-in"], [data-state][class*="animate-out"] {
   animation-duration: 360ms;
   animation-timing-function: var(--motion-surface);
