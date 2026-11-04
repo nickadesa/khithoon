@@ -2413,11 +2413,8 @@ html, body {
   transition-timing-function: var(--motion-spring), var(--motion-glide), var(--motion-glide), var(--motion-glide), var(--motion-glide);
   transition-delay: 0ms;
 }
-a[href] { display: inline-block; }
-/* Preserve layout of existing flex/grid links; inline text links gain a transformable box. */
-:is(a.brand, a.mobile-brand, a.nav-item, .bottom-nav > a, a.hub-row, a.hub-circle, a.hub-cta,
- .hub-section a, .post-author, .post-cashtags a, .person-row > a, .live-hit) { display: flex; }
-.stock-identity > a, .table-stock-identity { display: flex; }
+/* Inline text links gain a transformable box without overriding layout utilities. */
+@layer base { a[href] { display: inline-block; } }
 :is(button, a[href], [role="button"], [role="tab"], [role="menuitem"], summary):active:not(:disabled):not([aria-disabled="true"]):not([data-disabled]) {
   scale: 0.97;
   transition-duration: 0ms;

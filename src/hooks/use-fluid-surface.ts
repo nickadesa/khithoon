@@ -11,7 +11,7 @@ export function useFluidSurface() {
     const update = () => {
       const current = getComputedStyle(element);
       const from = { opacity: current.opacity, scale: current.scale, translate: current.translate };
-      const open = element.dataset.state === "open";
+      const open = element.dataset["state"] === "open";
       const to = {
         opacity: open ? "1" : "0",
         scale: open ? "1" : current.getPropertyValue("--fluid-hidden-scale").trim() || "0.97",
