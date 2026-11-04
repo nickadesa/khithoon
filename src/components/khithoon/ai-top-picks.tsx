@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { ArrowUpRight, CalendarDays, Info, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowUpRight, CalendarDays, Info, ShieldCheck, Sparkles, Heart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTrigger } from '@/components/ui/sheet';
 import { useKhit } from './provider';
@@ -14,11 +14,12 @@ function Methodology({ pick }: { pick?: RankedPick }) {
  <h3>ความมั่นใจและความเสี่ยง</h3><p>ความมั่นใจสะท้อนความเพียงพอของหลักฐาน ไม่ใช่โอกาสกำไร ข้อมูลปัจจุบันมีราคาตลาด แต่ยังไม่มีงบการเงิน ประวัติราคาและข่าวที่ตรวจสอบได้ จึงจำกัดความมั่นใจไม่เกิน 60/100 ระดับความเสี่ยงเป็นการประเมินสัมพัทธ์ แม้ Low Risk ก็ขาดทุนได้</p>
  <h3>รอบ Snapshot</h3><p>Daily เปลี่ยนตามวันในไทย Weekly เริ่มวันจันทร์ Monthly เริ่มวันที่ 1 วันที่วิเคราะห์คือเวลาที่สร้างจริง ไม่ใช่วันเริ่มรอบ ผลที่บันทึกแล้วไม่ประมวลผลซ้ำเมื่อเปิดหน้า รอบการวิเคราะห์ไม่ใช่ระยะเวลาเป้าหมายผลตอบแทน</p><p>แหล่งข้อมูล: Twelve Data quotes และความรู้ทั่วไปของ AI ครอบคลุมหุ้น/ETF สหรัฐฯ ทุกตัวในแอป ไม่ใช่ทั้งตลาด</p></div></SheetContent></Sheet>;
 }
-function Risk({pick}:{pick:RankedPick}){return <span className={`ai-risk ${pick.risk==='Low Risk'?'low':pick.risk==='High Risk'?'high':'medium'}`}><ShieldCheck size={13}/>{pick.risk}</span>}
+function Risk({pick}:{pick:RankedPick}){const {t}=useKhit();return <span className={`ai-risk ${pick.risk==='Low Risk'?'low':pick.risk==='High Risk'?'high':'medium'}`}><ShieldCheck size={13}/>{t(pick.risk,pick.risk)}</span>}
+function RankQuote({pick}:{pick:RankedPick}){const {t,watchlist,toggleWatch}=useKhit();const saved=watchlist.includes(pick.symbol);return <div className="rank-quote"><span className="stock-badge-wrap"><span aria-label="US">🇺🇸</span></span><span>{pick.price===null?'—':`$${pick.price.toFixed(2)}`}</span><span>{t('Change unavailable','ยังไม่มีข้อมูลการเปลี่ยนแปลง')}</span><Button className="rank-heart" variant="ghost" size="icon" aria-label={`${t('Watchlist','รายการเฝ้าดู')} ${pick.symbol}`} aria-pressed={saved} onClick={()=>void toggleWatch(pick.symbol)}><Heart className={saved?'fill-primary text-primary':''}/></Button></div>}
 export function AITopPicks({snapshots}:{snapshots:RankingSnapshot[]}){
- const {t,lang}=useKhit(); const [period,setPeriod]=useState<Period>('daily');
+ const {t,locale}=useKhit(); const [period,setPeriod]=useState<Period>('daily');
  const snapshot=snapshots.find(s=>s.period===period), featured=snapshot?.picks[0];
- const formatDate=(d:string)=>new Intl.DateTimeFormat(lang==='th'?'th-TH':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Bangkok'}).format(new Date(d));
+ const formatDate=(d:string)=>new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Bangkok'}).format(new Date(d));
  return <div className="page-content ai-picks-page"><header className="ai-page-heading"><span className="eyebrow"><Sparkles size={15}/> KhitHoon research</span><h1>AI Top Picks</h1><p>{t('US stocks & ETFs. A considered shortlist.','หุ้นและ ETF สหรัฐฯ คัดให้เห็นเหตุผลก่อนตัดสินใจ')}</p></header>
  <div className="ai-snapshot-toolbar"><div className="ai-periods" role="group" aria-label="Analysis period">{(['daily','weekly','monthly'] as const).map(p=><Button key={p} variant={p===period?'default':'ghost'} aria-pressed={p===period} onClick={()=>setPeriod(p)}>{p==='daily'?t('Daily','ประจำวัน'):p==='weekly'?t('Weekly','ประจำสัปดาห์'):t('Monthly','ประจำเดือน')}</Button>)}</div><Methodology/></div>
  <div className="ai-analysis-date"><CalendarDays size={15}/><span>{snapshot?`${t('Analyzed','วิเคราะห์ล่าสุดเมื่อ')} ${formatDate(snapshot.analyzedAt)} · ${t('Bangkok time','เวลาไทย')}`:t('No published snapshot for this period','ยังไม่มีบทวิเคราะห์ที่เผยแพร่ในรอบนี้')}</span>{snapshot&&<span className="ai-saved-badge">{snapshot.periodStart!==snapshot.currentPeriodStart?t('Previous snapshot','รอบก่อนหน้า'):t('Saved snapshot','Snapshot ที่บันทึกแล้ว')}</span>}</div>

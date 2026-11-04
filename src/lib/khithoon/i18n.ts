@@ -1,4 +1,6 @@
 import { languages, type Language } from "./preferences";
+import extraCatalog from "./translations-extra.json";
+const extra: Record<string, readonly string[]> = extraCatalog;
 export const translations: Record<string, readonly [string, string, string]> = {
   "Settings": ["설정", "设置", "設定"],
   "Language": ["언어", "语言", "言語"],
@@ -23,9 +25,9 @@ export const translations: Record<string, readonly [string, string, string]> = {
 };
 export function translate(lang: Language, en: string, th = en): string {
   if (lang === "en") return en;
-  if (lang === "th") return th;
+  if (lang === "th") return th === en ? extra[en]?.[0] ?? th : th;
   const locale = languages.find(l => l.code === lang)?.locale ?? "en-US";
   if (en === "en-US" || en === "en-GB") return locale;
   const index = lang === "ko" ? 0 : lang === "zh" ? 1 : 2;
-  return translations[en]?.[index] ?? en;
+  return translations[en]?.[index] ?? extra[en]?.[index + 1] ?? en;
 }
