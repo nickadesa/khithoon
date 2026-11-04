@@ -1,5 +1,5 @@
 # KhitHoon
-- [ ] Apple fluid motion: immediate press feedback, interruptible spring surfaces, native momentum/edge scrolling and reduced-motion verification.
+- [x] Apple fluid motion: verified immediate 0.97 press, spring release, sheet cancellation/reopening, desktop/mobile layout and reduced motion; native momentum/rubberband enabled, physical iPhone feel requires device verification.
 - [ ] Phase 2–5: four-tab navigation, profile menu and editable profiles/settings.
 - [ ] AI Top 10 and daily macro poll with saved votes and aggregate results.
 - [ ] Public community micro-posts (280 characters, one image, sentiment, cashtags, reactions).
