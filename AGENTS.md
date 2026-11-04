@@ -12,6 +12,8 @@
 - KhitHoon uses TanStack file routes with a shared shell and bilingual context; keeps each content page shareable and navigation consistent.
 - Shared semantic surface tokens and Button variants govern frontend chrome, numeric typography and touch targets; keeps every screen consistent without changing investment logic.
 - Motion uses shared CSS tokens, a sampled damped release curve and retargetable native surface animations; preserve native scrolling and reduced-motion support instead of intercepting touch gestures.
+- Optional glass loads Glisse only after hydration and portals decorative material behind existing controls; routing, semantics and text stay app-owned with opaque fallback surfaces.
+- Locale and display preferences share a validated browser preference record and centralized translation catalog; avoid hydration reads and never translate user content implicitly.
 - Stock identities use one shared local SVG/ticker badge across lists, search, detail and AI rankings; ensures consistent recognizable marks without external image requests or guessed company logos.
 - Secondary destinations live in the header profile menu and desktop sidebar; keeps the four main mobile destinations focused without removing shareable pages.
 - Stock reference data is browser-safe; live quotes go through a public server function and a shared Query cache so private provider credentials never reach the browser.
