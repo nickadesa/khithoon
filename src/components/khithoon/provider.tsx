@@ -4,9 +4,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
+import { languages, parsePreferences, preferenceKey, type Language } from "@/lib/khithoon/preferences";
+import { translate } from "@/lib/khithoon/i18n";
 type Context = {
-  lang: "en" | "th";
-  setLang: (l: "en" | "th") => void;
+  lang: Language;
+  setLang: (l: Language) => void;
+  locale: string;
+  glass: boolean;
+  setGlass: (value: boolean) => void;
   t: (en: string, th: string) => string;
   user: User | null;
   signOut: () => Promise<void>;
@@ -20,7 +25,18 @@ export function KhitProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [signingOut, setSigningOut] = useState(false);
-  const [lang, setLang] = useState<"en" | "th">("en");
+  const [lang, setLang] = useState<Language>("en");
+  const [glass, setGlass] = useState(false);
+  const [preferencesReady, setPreferencesReady] = useState(false);
+  useEffect(() => {
+    try { const saved = parsePreferences(localStorage.getItem(preferenceKey)); setLang(saved.lang); setGlass(saved.glass); } catch { /* Storage is optional in private browsing. */ }
+    setPreferencesReady(true);
+  }, []);
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dataset['glass'] = glass ? 'on' : 'off';
+    if (preferencesReady) { try { localStorage.setItem(preferenceKey, JSON.stringify({lang, glass})); } catch { /* Keep preferences for this session. */ } }
+  }, [lang, glass, preferencesReady]);
   const [user, setUser] = useState<User | null>(null);
   const [watchlist, setWatchlist] = useState<string[]>([]);
   async function reload() {
@@ -79,7 +95,10 @@ export function KhitProvider({ children }: { children: ReactNode }) {
       value={{
         lang,
         setLang,
-        t: (en, th) => (lang === "en" ? en : th),
+        locale: languages.find(l => l.code === lang)?.locale ?? "en-US",
+        glass,
+        setGlass,
+        t: (en, th) => translate(lang, en, th),
         user,
         signOut,
         signingOut,
