@@ -7,6 +7,7 @@ import { useMarket } from "@/lib/khithoon/market";
 import { StockBadge } from "./stock-badge";
 import { Button } from "@/components/ui/button";
 import { MacroPoll } from "./macro-poll";
+import { ResearchHub } from './research-hub';
 
 // Market proxies for the economy: ETFs and FX that track rates, commodities and the dollar.
 const pulse = [
@@ -83,6 +84,7 @@ export function Overview() {
         </div>
       </section>
 
+      <ResearchHub />
       <MacroPoll />
       <section className="rise" style={{ animationDelay: "180ms" }}>
         <div className="hub-section"><h2>{t("What moves markets", "ปัจจัยที่ขับเคลื่อนตลาด")}</h2></div>
@@ -120,7 +122,7 @@ export function Overview() {
       <section className="rise" style={{ animationDelay: "360ms" }}>
         <div className="hub-section"><h2>{t("Read the economy", "อ่านเศรษฐกิจ")}</h2><Link to="/learn">{t("All guides", "ทั้งหมด")}<ChevronRight size={16} /></Link></div>
         <div className="hub-list">
-          {articles.map((a, i) => (
+          {articles.slice(0, 3).map((a, i) => (
             <Link to="/learn/$id" params={{ id: a.id }} className="hub-row" key={a.id}>
               <span className="hub-rank">{i + 1}</span>
               <span className="hub-name"><strong>{t(a.title, a.thai)}</strong><small>{t(a.category,a.category)} · {a.minutes} {t("min", "นาที")}</small></span>

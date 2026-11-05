@@ -270,10 +270,6 @@ export const articles = [
     ],
   },
 ];
-export const chartPoints = [
-  38, 42, 40, 48, 43, 52, 47, 56, 51, 62, 58, 66, 60, 65, 72, 69, 78, 74, 83, 78, 90, 85, 96, 91,
-  103, 99, 109, 104, 115, 111,
-];
 export function filterStocks(
   list: Stock[],
   market: string,

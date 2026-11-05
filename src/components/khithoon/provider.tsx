@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { languages, parsePreferences, preferenceKey, type Language } from "@/lib/khithoon/preferences";
+import { languages, parsePreferences, preferenceKey, type Language, type ThemeMode, type GlassPreset } from "@/lib/khithoon/preferences";
 import { translate } from "@/lib/khithoon/i18n";
 type Context = {
   lang: Language;
@@ -12,6 +12,9 @@ type Context = {
   locale: string;
   glass: boolean;
   setGlass: (value: boolean) => void;
+  theme: ThemeMode; setTheme: (value: ThemeMode) => void;
+  glassPreset: GlassPreset; setGlassPreset: (value: GlassPreset) => void;
+  motion: boolean; setMotion: (value: boolean) => void;
   t: (en: string, th: string) => string;
   user: User | null;
   signOut: () => Promise<void>;
@@ -27,16 +30,26 @@ export function KhitProvider({ children }: { children: ReactNode }) {
   const [signingOut, setSigningOut] = useState(false);
   const [lang, setLang] = useState<Language>("en");
   const [glass, setGlass] = useState(false);
+  const [theme,setTheme]=useState<ThemeMode>('system');
+  const [glassPreset,setGlassPreset]=useState<GlassPreset>('subtle');
+  const [motion,setMotion]=useState(true);
   const [preferencesReady, setPreferencesReady] = useState(false);
   useEffect(() => {
-    try { const saved = parsePreferences(localStorage.getItem(preferenceKey)); setLang(saved.lang); setGlass(saved.glass); } catch { /* Storage is optional in private browsing. */ }
+    try { const saved = parsePreferences(localStorage.getItem(preferenceKey)); setLang(saved.lang); setGlass(saved.glass); setTheme(saved.theme);setGlassPreset(saved.glassPreset);setMotion(saved.motion); } catch { /* Storage is optional in private browsing. */ }
     setPreferencesReady(true);
   }, []);
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dataset['glass'] = glass ? 'on' : 'off';
-    if (preferencesReady) { try { localStorage.setItem(preferenceKey, JSON.stringify({lang, glass})); } catch { /* Keep preferences for this session. */ } }
-  }, [lang, glass, preferencesReady]);
+    document.documentElement.dataset['glassPreset']=glassPreset;
+    document.documentElement.dataset['motion']=motion?'on':'off';
+    if (preferencesReady) { try { localStorage.setItem(preferenceKey, JSON.stringify({lang, glass,theme,glassPreset,motion})); } catch { /* Keep preferences for this session. */ } }
+  }, [lang, glass, theme,glassPreset,motion,preferencesReady]);
+  useEffect(()=>{
+    const media=window.matchMedia('(prefers-color-scheme: dark)');
+    const apply=()=>document.documentElement.classList.toggle('dark',theme==='dark'||(theme==='system'&&media.matches));
+    apply();media.addEventListener('change',apply);return()=>media.removeEventListener('change',apply);
+  },[theme]);
   const [user, setUser] = useState<User | null>(null);
   const [watchlist, setWatchlist] = useState<string[]>([]);
   async function reload() {
@@ -98,6 +111,7 @@ export function KhitProvider({ children }: { children: ReactNode }) {
         locale: languages.find(l => l.code === lang)?.locale ?? "en-US",
         glass,
         setGlass,
+        theme,setTheme,glassPreset,setGlassPreset,motion,setMotion,
         t: (en, th) => translate(lang, en, th),
         user,
         signOut,
