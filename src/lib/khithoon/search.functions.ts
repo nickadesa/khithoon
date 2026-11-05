@@ -18,7 +18,7 @@ export type LiveQuote = {
   low52: number;
   high52: number;
   datetime: string;
-  marketOpen?: boolean;
+  marketOpen?: boolean|undefined;
 };
 
 const US_EXCHANGES = new Set(["NASDAQ", "NYSE", "AMEX", "NYSE ARCA", "ARCA", "BATS", "CBOE"]);

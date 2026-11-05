@@ -7,7 +7,7 @@ export type RankedPick = {
   target: number | null; upside: number | null;
   quality: number; value: number; momentum: number; resilience: number;
 };
-export type RankingSnapshot = { period: Period; periodStart: string; currentPeriodStart: string; analyzedAt: string; picks: RankedPick[]; basis: string; version?: number; universeSize?: number; };
+export type RankingSnapshot = { period: Period; periodStart: string; currentPeriodStart: string; analyzedAt: string; picks: RankedPick[]; basis: string; version?: number; universeSize?: number|undefined; };
 export function periodStart(period: Period, now = new Date()) {
   const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now);
   const part = (type: string) => parts.find(p => p.type === type)?.value || '';
