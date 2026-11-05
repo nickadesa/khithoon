@@ -13,10 +13,17 @@ import {
   Star,
   Plus,
   BookOpen,
+  Globe,
+  ShieldCheck,
+  Building2,
+  Clock,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useKhit } from "./provider";
-import { PageHeading, StockCard, Sparkline, SectionHeading } from "./shared";
+import { PageHeading, StockCard, SectionHeading } from "./shared";
+import { LearnHub } from "./learn-hub";
+import { researchUniverse } from "@/lib/khithoon/universe";
+import { getCompanyResearch } from "@/lib/khithoon/research.functions";
 import { StockBadge } from "./stock-badge";
 import { stocks, articles, filterStocks, type Stock } from "@/lib/khithoon/data";
 import { toast } from "sonner";
@@ -35,6 +42,7 @@ export function Screener({
   const [adv, setAdv] = useState<Advanced>(defaultAdvanced);
   const [view, setView] = useState("card");
   const [panel, setPanel] = useState(false);
+  const [expandedUniverse,setExpandedUniverse]=useState(false);
   const patchAdv = (p: Partial<Advanced>) => setAdv((a) => ({ ...a, ...p }));
   const results = advancedFilter(
     filterStocks(stocks, filters.market, filters.q, filters.sector, filters.pe, filters.yield),
@@ -66,7 +74,7 @@ export function Screener({
       <label>
         {t("Sector", "กลุ่มอุตสาหกรรม")}
         <select value={filters.sector} onChange={(e) => update({ sector: e.target.value })}>
-          {["All sectors", "Technology", "Communication", "Consumer", "Financials", "Energy", "Healthcare"].map(
+          {["All sectors", "Technology", "Communication", "Consumer", "Financials", "Energy", "Healthcare", "Defense", "Industrials", "ETFs"].map(
             (s) => (
               <option key={s} value={s}>{t(s,s)}</option>
             ),
@@ -113,10 +121,10 @@ export function Screener({
         </div>
         <div className="segment">
           <Button variant={filters.market === "US" ? "default" : "ghost"} onClick={() => update({ market: "US" })}>
-            <span aria-hidden="true">🇺🇸</span>{t("US", "สหรัฐฯ")}
+            <Globe size={16}/>{t("US", "สหรัฐฯ")}
           </Button>
           <Button variant={filters.market === "TH" ? "default" : "ghost"} onClick={() => update({ market: "TH" })}>
-            <span aria-hidden="true">🇹🇭</span>{t("Thai", "ไทย")}
+            <Globe size={16}/>{t("Thai", "ไทย")}
           </Button>
         </div>
       </div>
@@ -142,7 +150,7 @@ export function Screener({
       </div>
       <PresetChips a={adv} set={setAdv} />
       <ActiveChips a={adv} set={patchAdv} />
-      <div className="screener-results">
+      <div className="screener-results">{filters.market==='US'&&<section className="universe-section"><div className="hub-section"><h2>{t('US research universe','หุ้นสหรัฐฯ สำหรับศึกษา')} <span className="text-muted-foreground">{researchUniverse.length}</span></h2><Button variant="ghost" onClick={()=>setExpandedUniverse(!expandedUniverse)}>{expandedUniverse?t('Show less','ย่อรายการ'):t('Show all','แสดงทั้งหมด')}</Button></div><div className="universe-list">{researchUniverse.filter(r=>`${r.symbol} ${r.name}`.toLowerCase().includes(filters.q.toLowerCase())&&(filters.sector==='All sectors'||r.sector===filters.sector)).slice(0,expandedUniverse?researchUniverse.length:8).map(r=><Link key={r.symbol} to="/stocks/$symbol" params={{symbol:r.symbol}}><StockBadge symbol={r.symbol} name={r.name}/><span><strong>{r.symbol}</strong><small>{r.name}</small></span><span className="text-muted-foreground text-xs">{t(r.sector,r.sector)}</span></Link>)}</div><p className="data-note">{t('Reference catalog. Numerical filters apply only to the verified or labeled sample metrics below.','รายชื่ออ้างอิง ตัวกรองตัวเลขใช้เฉพาะข้อมูลที่ยืนยันหรือค่าตัวอย่างด้านล่าง')}</p></section>}
         {filters.market === "US" && debounced.length >= 1 && (
           <section className="live-search">
             <div className="live-search-head">
@@ -301,11 +309,14 @@ export function StockDetail({ symbol }: { symbol: string }) {
   const change = live?.change ?? cached?.change;
   const when = live?.datetime ?? cached?.datetime;
   const isUS = s ? s.market === "US" : true;
-  const name = s?.name ?? live?.name ?? sym;
-  const [range, setRange] = useState("1M");
+  const name = s?.name ?? live?.name ?? researchUniverse.find(r=>r.symbol===sym)?.name ?? sym;
+  const profileFn=useServerFn(getCompanyResearch);
+  const profile=useQuery({queryKey:['company-research',sym],queryFn:()=>profileFn({data:{symbol:sym}}),enabled:isUS,staleTime:3600000,retry:false});
+  const ref=researchUniverse.find(r=>r.symbol===sym);
+  const [showAllMetrics,setShowAllMetrics]=useState(false);
   if (!s && liveQ.isLoading)
     return <div className="page-content empty-state">{t("Loading…", "กำลังโหลด…")}</div>;
-  if (!s && !live)
+  if (!s && !live && !ref)
     return (
       <div className="page-content empty-state">
         <h1>{t("Stock not found", "ไม่พบหุ้นนี้")}</h1>
@@ -361,28 +372,14 @@ export function StockDetail({ symbol }: { symbol: string }) {
               ))}
             </div>
           )}
-          <div className="chart-section">
-            <Sparkline large variant={range.length} />
-            <div className="chart-labels">
-              <span>09:30</span>
-              <span>11:00</span>
-              <span>13:00</span>
-              <span>16:00</span>
-            </div>
-          </div>
-          <div className="range-controls">
-            {["1D", "1W", "1M", "3M", "1Y", "All"].map((r) => (
-              <Button key={r} variant={range === r ? "default" : "ghost"} onClick={() => setRange(r)}>
-                {r}
-              </Button>
-            ))}
-          </div>
-          <p className="data-note">
-            {t(
-              "Illustrative chart. Historical prices become available after a market-data connection.",
-              "กราฟตัวอย่าง ข้อมูลราคาย้อนหลังต้องเชื่อมต่อผู้ให้บริการ",
-            )}
-          </p>
+          <div className="detail-status"><span><Clock size={14}/>{live?.marketOpen===true?t('Market open','ตลาดเปิด'):live?.marketOpen===false?t('Closed','ตลาดปิด'):t('Session unconfirmed','ยังไม่ยืนยันสถานะตลาด')}</span><span><ShieldCheck size={14}/>{t('Risk not assessed','ยังไม่ประเมินความเสี่ยง')}</span></div>
+          <div className="detail-metric-grid">{[
+            [t('Market cap','มูลค่าตลาด'),profile.data?.cap ? `$${(profile.data.cap/1e9).toFixed(2)}B`:'—'],
+            ['P/E',profile.data?.pe?.toFixed(2)??'—'],
+            [t('Dividend yield','อัตราปันผล'),profile.data?.dividend!==null&&profile.data?.dividend!==undefined?`${profile.data.dividend.toFixed(2)}%`:'—'],
+            [t('Revenue','รายได้'),profile.data?.revenue?`$${(profile.data.revenue/1e9).toFixed(2)}B`:'—'],
+          ].map(([label,value])=><article key={label}><span>{label}</span><strong>{value}</strong><small>{t('Verified provider data only','แสดงเฉพาะข้อมูลจากผู้ให้บริการ')}</small></article>)}</div>
+          <section className="holders-section"><h3><Building2 size={18}/>{t('Institutional ownership','ผู้ถือหุ้นสถาบัน')}</h3>{profile.data?.holders.length?<><p>{t('Reported holdings, not a current endorsement.','การถือครองที่รายงาน ไม่ใช่การรับรองในปัจจุบัน')}</p>{profile.data.holders.map(h=><div className="holder-row" key={h.name}><strong>{h.name}</strong><span>{h.date||t('Date unavailable','ไม่มีวันที่')}</span></div>)}<a href={profile.data.source} target="_blank" rel="noreferrer">{t('Source','แหล่งข้อมูล')}</a></>:<p>{t('No verified holder disclosures available. Names and positions are not guessed.','ยังไม่มีข้อมูลการถือครองที่ยืนยันได้ เราไม่คาดเดาชื่อหรือสัดส่วน')}</p>}</section>
           {s && (
             <>
               <SectionHeading title={t("About the company", "เกี่ยวกับบริษัท")} />
@@ -403,7 +400,8 @@ export function StockDetail({ symbol }: { symbol: string }) {
                   )
             }
           />
-          <MetricGroups s={s} live={live} />
+          <Button variant="outline" className="metric-expand" aria-expanded={showAllMetrics} onClick={()=>setShowAllMetrics(!showAllMetrics)}><SlidersHorizontal size={17}/>{t('All screening metrics','ข้อมูลครบทุกตัวกรอง')}</Button>
+          {showAllMetrics&&<MetricGroups s={s} live={live} />}
         </section>
         <aside className="trade-panel">
           <span className="eyebrow">{t("Investment options", "ก้าวต่อไปของคุณ")}</span>
@@ -498,75 +496,7 @@ export function Brokers() {
     </div>
   );
 }
-export function Learn({ id }: { id?: string }) {
-  const { t } = useKhit();
-  const a = articles.find((a) => a.id === id);
-  if (id)
-    return (
-      <div className="page-content reading-page">
-        <Link to="/learn" className="back-link">
-          ← {t("All guides", "คู่มือทั้งหมด")}
-        </Link>
-        {a ? (
-          <>
-            <PageHeading
-              eyebrow={`${t(a.category,a.category)} · ${a.minutes} ${t("min", "นาที")}`}
-              title={t(a.title, a.thai)}
-              description={t(
-                "KhitHoon knowledge · Investing essentials",
-                "ความรู้ KhitHoon · พื้นฐานการลงทุน",
-              )}
-            />
-            {a.body.map((p, i) => (
-              <section key={p}>
-                <h2>
-                  {t(
-                    ["Start with a plan", "Know your options", "Keep the long view"][i] ||
-                      "Keep learning",
-                    ["เริ่มต้นด้วยแผน", "รู้จักทางเลือก", "มองระยะยาว"][i] || "เรียนรู้ต่อไป",
-                  )}
-                </h2>
-                <p>{t(p,p)}</p>
-              </section>
-            ))}
-            <p className="data-note">{t("Educational content, not personal financial advice.","เนื้อหาเพื่อการศึกษา ไม่ใช่คำแนะนำทางการเงินส่วนบุคคล")}</p>
-          </>
-        ) : (
-          <h1>{t("Guide not found","ไม่พบคู่มือนี้")}</h1>
-        )}
-      </div>
-    );
-  return (
-    <div className="page-content">
-      <PageHeading
-        eyebrow="KhitHoon / Learn"
-        title={t("Learn to invest", "เรียนรู้การลงทุน")}
-        description={t(
-          "Practical investing guides. No jargon, no noise.",
-          "คู่มือการลงทุนที่ใช้ได้จริง ชัดเจน ไม่ซับซ้อน",
-        )}
-      />
-      <div className="learn-grid">
-        {articles.map((a) => (
-          <Link to="/learn/$id" params={{ id: a.id }} className="article-card" key={a.id}>
-            <div className={`article-art art-${a.art}`}>
-              <BookOpen />
-              <span className="art-tag">K / Learn</span>
-            </div>
-            <div className="article-info">
-              <span className="eyebrow">{t(a.category,a.category)}</span>
-              <h3>{t(a.title, a.thai)}</h3>
-              <div>
-                {a.minutes} {t("min read", "นาที")}
-                <ArrowUpRight size={18} />
-              </div>
-            </div>
-          </Link>
-        ))}
-      </div>
-    </div>
-  );
-}
+export function Learn({ id }: { id?: string }) { return <LearnHub id={id}/>; }
 export function Pricing() {
   const { t } = useKhit();
   const [annual, setAnnual] = useState(false);

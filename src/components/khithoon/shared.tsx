@@ -2,30 +2,9 @@ import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useKhit } from "./provider";
-import { chartPoints, type Stock } from "@/lib/khithoon/data";
+import { type Stock } from "@/lib/khithoon/data";
 import { useMarket } from "@/lib/khithoon/market";
 import { StockBadge } from "./stock-badge";
-export function Sparkline({ large = false, variant = 0 }: { large?: boolean; variant?: number }) {
-  const points = chartPoints
-    .map((n, i) => `${i * 10},${130 - n + (variant ? Math.sin(i * variant) * 12 : 0)}`)
-    .join(" ");
-  return (
-    <svg
-      viewBox="0 0 290 110"
-      preserveAspectRatio="none"
-      className={large ? "chart-large" : "sparkline"}
-      aria-label="Illustrative trend, not live market data"
-    >
-      <polyline
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={large ? 2 : 3}
-        points={points}
-        vectorEffect="non-scaling-stroke"
-      />
-    </svg>
-  );
-}
 export function SectionHeading({
   title,
   sub,
@@ -59,7 +38,7 @@ export function StockCard({ stock }: { stock: Stock }) {
           params={{ symbol: stock.symbol }}
           className="flex min-w-0 items-center gap-3"
         >
-          <span className="stock-badge-wrap"><StockBadge symbol={stock.symbol} name={stock.name}/><span className="stock-country-mark" aria-label={stock.market}>{stock.market === "US" ? "🇺🇸" : "🇹🇭"}</span></span>
+          <span className="stock-badge-wrap"><StockBadge symbol={stock.symbol} name={stock.name}/><span className="stock-country-mark" aria-label={stock.market}>{stock.market}</span></span>
           <span>
             <strong>{stock.symbol}</strong>
             <span className="block text-xs text-muted-foreground mt-1">{stock.name}</span>
@@ -87,7 +66,6 @@ export function StockCard({ stock }: { stock: Stock }) {
             : t("Awaiting live data", "รอข้อมูลตลาด")}
         </span>
       </div>
-      <Sparkline variant={stock.symbol.length} />
       <div className="stock-footer">
         <span>{quote ? quote.datetime : stock.sector}</span>
         <Link
