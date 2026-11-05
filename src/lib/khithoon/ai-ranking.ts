@@ -1,12 +1,13 @@
 export type Period = 'daily' | 'weekly' | 'monthly';
 export type RankedPick = {
+  translations?: Record<'en'|'th'|'ko'|'zh'|'ja', { reason: string; caution: string }>;
   symbol: string; name: string; kind: 'Stock' | 'ETF'; score: number;
   confidence: number; risk: 'Low Risk' | 'Medium Risk' | 'High Risk';
   reason: string; caution: string; price: number | null; priceDate: string;
   target: number | null; upside: number | null;
   quality: number; value: number; momentum: number; resilience: number;
 };
-export type RankingSnapshot = { period: Period; periodStart: string; currentPeriodStart: string; analyzedAt: string; picks: RankedPick[]; basis: string; };
+export type RankingSnapshot = { period: Period; periodStart: string; currentPeriodStart: string; analyzedAt: string; picks: RankedPick[]; basis: string; version?: number; universeSize?: number; };
 export function periodStart(period: Period, now = new Date()) {
   const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now);
   const part = (type: string) => parts.find(p => p.type === type)?.value || '';
