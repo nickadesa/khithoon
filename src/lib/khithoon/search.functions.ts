@@ -18,6 +18,7 @@ export type LiveQuote = {
   low52: number;
   high52: number;
   datetime: string;
+  marketOpen?: boolean;
 };
 
 const US_EXCHANGES = new Set(["NASDAQ", "NYSE", "AMEX", "NYSE ARCA", "ARCA", "BATS", "CBOE"]);
@@ -87,6 +88,7 @@ export const getLiveQuote = createServerFn({ method: "GET" })
         low52: Number(q.fifty_two_week?.low ?? 0),
         high52: Number(q.fifty_two_week?.high ?? 0),
         datetime: String(q["datetime"] ?? ""),
+        marketOpen:typeof q['is_market_open']==='boolean'?q['is_market_open']:undefined,
       };
       return { status: "connected" as const, quote };
     } catch {

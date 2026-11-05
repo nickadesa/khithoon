@@ -372,7 +372,7 @@ export function StockDetail({ symbol }: { symbol: string }) {
               ))}
             </div>
           )}
-          <div className="detail-status"><span><Clock size={14}/>{t('Session unconfirmed','ยังไม่ยืนยันสถานะตลาด')}</span><span><ShieldCheck size={14}/>{t('Risk not assessed','ยังไม่ประเมินความเสี่ยง')}</span></div>
+          <div className="detail-status"><span><Clock size={14}/>{live?.marketOpen===true?t('Market open','ตลาดเปิด'):live?.marketOpen===false?t('Closed','ตลาดปิด'):t('Session unconfirmed','ยังไม่ยืนยันสถานะตลาด')}</span><span><ShieldCheck size={14}/>{t('Risk not assessed','ยังไม่ประเมินความเสี่ยง')}</span></div>
           <div className="detail-metric-grid">{[
             [t('Market cap','มูลค่าตลาด'),profile.data?.cap ? `$${(profile.data.cap/1e9).toFixed(2)}B`:'—'],
             ['P/E',profile.data?.pe?.toFixed(2)??'—'],
