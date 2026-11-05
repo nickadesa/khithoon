@@ -1,10 +1,13 @@
 # KhitHoon
-- [ ] Current Phase 1: remove all charts/range controls; redesign stock detail with four metrics, session/risk and truthful holders.
-- [ ] Current Phase 2: 100-stock research universe, distinct period criteria and non-overlapping Top 10, five-language reasons.
-- [ ] Current Phase 3: sourced macro pulse, FX calculator, earnings calendar sheet and theme lists.
-- [ ] Current Phase 4: 14 bilingual lessons, search/topics, takeaways/actions; remove every UI emoji.
-- [ ] Current Phase 5: Light/Dark/System, explained glass presets, iOS switches.
-- [ ] Validate changed rules with tests and real desktop/mobile flows; report unavailable data and AI blockers.
+- [x] Current Phase 1 UI: all charts/range controls removed; four-metric stock grid and truthful session/risk/holder states.
+- [ ] Phase 1 verified metrics, holder names and risk/session badges: provider coverage currently unavailable; do not invent disclosures.
+- [x] Current Phase 2 implementation: 107-candidate catalog, period-specific weights, disjoint current-period Top 10 and stored five-language reasons.
+- [ ] Phase 2 publication: new rankings require sufficient quote/history/catalyst/financial coverage and an unpaused funded AI job; no new inference was run. Older methodology is hidden, not relabeled.
+- [x] Current Phase 3: real effective Fed Funds and USDTHB read through UI; FX calculation verified; themed three-stock lists and earnings sheet implemented.
+- [ ] Phase 3 US10Y and earnings estimates/calendar: Treasury source unavailable here and provider earnings coverage not verified; no dates or estimates invented. Theme lists are curated, not measured live fund flow.
+- [x] Current Phase 4: 14 English/Thai lessons, search/topics, takeaways/actions; source scan has no UI emoji or charts.
+- [x] Current Phase 5: Light/Dark/System, explained glass presets and motion switch; persisted dark/balanced setting verified on desktop/mobile.
+- [x] Validation: 26 focused tests pass; FX, guide search/detail, stock grid and settings persistence verified with no browser errors or horizontal overflow.
 - [x] Optional Glisse glass with persistent header/settings/profile toggle, spring dock and shared BoardUI/Toss surfaces; verified stock-card/sheet material and opaque white fallback.
 - [x] English-default five-language preferences persist in settings/profile; verified selection of all five languages and CJK mobile layouts.
 - [ ] Finish full translation coverage: some long guides, financial detail labels and saved AI methodology remain in original language; current catalog covers navigation, primary screens and many controls, not every sentence.
@@ -28,5 +31,5 @@
 - [x] Connect Cloud accounts and persistent watchlists/paper investments.
 - [x] Prepare secure live-quote connection with explicit unavailable states.
 - [x] Verify stock filtering, language switching, route tests and mobile/desktop layouts.
-- [ ] Verify quotes display inside the app, historical charts and news — supplied key works directly with provider, but app quote response is empty; exchange permissions and provider limits remain unverified.
+- [ ] Verify live stock quotes/news: provider coverage/limits remain unavailable in current UI; historical charts are intentionally removed.
 - [x] Remove paper trading, portfolio and wallet; home becomes an economy and markets hub with SF system font and staggered motion.

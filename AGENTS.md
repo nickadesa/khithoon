@@ -26,6 +26,6 @@
 - Social writes use the generated browser client with owner-scoped RLS; public loader functions project only public profiles and posts, never account emails.
 - Direct messages require mutual follows in both SELECT and INSERT database policies; UI checks are not the privacy boundary.
 - Community images use a private storage bucket with published-post read policies and temporary signed URLs; unpublished uploads are owner-only.
-- Ranking publication sorts code-calculated scores and persists the bounded shortlist; legacy snapshots are read as a sorted shortlist without re-running AI.
+- Ranking publication sorts code-calculated scores and persists the bounded shortlist; readers require the current evidence/schema version so legacy methodology is not mislabeled.
 - Display preferences validate theme, glass material preset and motion alongside locale; system-theme changes are handled after hydration.
 - Macro and company research use public server functions with dated sources and unavailable states; FX impact is a pure tested calculation and guides live in a bilingual content catalog.
