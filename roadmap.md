@@ -1,4 +1,10 @@
 # KhitHoon
+- [ ] Current Phase 1: remove all charts/range controls; redesign stock detail with four metrics, session/risk and truthful holders.
+- [ ] Current Phase 2: 100-stock research universe, distinct period criteria and non-overlapping Top 10, five-language reasons.
+- [ ] Current Phase 3: sourced macro pulse, FX calculator, earnings calendar sheet and theme lists.
+- [ ] Current Phase 4: 14 bilingual lessons, search/topics, takeaways/actions; remove every UI emoji.
+- [ ] Current Phase 5: Light/Dark/System, explained glass presets, iOS switches.
+- [ ] Validate changed rules with tests and real desktop/mobile flows; report unavailable data and AI blockers.
 - [x] Optional Glisse glass with persistent header/settings/profile toggle, spring dock and shared BoardUI/Toss surfaces; verified stock-card/sheet material and opaque white fallback.
 - [x] English-default five-language preferences persist in settings/profile; verified selection of all five languages and CJK mobile layouts.
 - [ ] Finish full translation coverage: some long guides, financial detail labels and saved AI methodology remain in original language; current catalog covers navigation, primary screens and many controls, not every sentence.
