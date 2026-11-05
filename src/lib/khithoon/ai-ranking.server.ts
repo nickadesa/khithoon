@@ -1,114 +1,54 @@
-import { createOpenAI } from '@ai-sdk/openai';
-import { APICallError, NoObjectGeneratedError, Output, streamText } from 'ai';
+import { streamResponse, GatewayError } from '@lovable.dev/ai-gateway';
 import { z } from 'zod';
-import { createLovableAiGatewayRunIdFetch } from './ai-run-id.server.ts';
-import { calculateScore, periodStart, type Period, type RankedPick } from './ai-ranking';
-import { stocks } from './data';
-import { metrics } from './screener';
-import { RANKING_VERSION, PICK_COUNT, validTopTen } from './ranking-rules';
+import { periodStart, type Period, type RankedPick } from './ai-ranking';
+import { researchUniverse as universe } from './universe';
+import { periodCriteria, periodScore, distinctShortlist } from './research-rules';
+import { RANKING_VERSION, validTopTen } from './ranking-rules';
 export { RANKING_VERSION } from './ranking-rules';
-
-const schema = z.object({ picks: z.array(z.object({
-  symbol: z.string(), quality: z.number(), value: z.number(), momentum: z.number(), resilience: z.number(),
-  confidence: z.number(), risk: z.enum(['Low Risk', 'Medium Risk', 'High Risk']), reason: z.string(), caution: z.string(),
-}).strict()) }).strict();
-// Every US stock in the app's stock list plus two broad ETFs.
-const universe = [
-  ...stocks.filter(s => s.market === 'US').map(s => ({ symbol: s.symbol, name: s.name, kind: 'Stock' as const })),
-  { symbol: 'SPY', name: 'SPDR S&P 500 ETF', kind: 'ETF' as const },
-  { symbol: 'QQQ', name: 'Invesco QQQ ETF', kind: 'ETF' as const },
-];
 export const RANKING_UNIVERSE_SIZE = universe.length;
-const sampleRatios = (symbol: string) => {
-  const s = stocks.find(x => x.symbol === symbol), m = metrics[symbol];
-  return s && m ? { sector: s.sector, pe: s.pe, dividendYield: s.yield, marketCapB: s.cap, rsi14: s.rsi, ...m } : null;
-};
-export async function generateRanking(period: Period, signal?: AbortSignal) {
-  const { supabaseAdmin: db } = await import('@/integrations/supabase/client.server');
-  const start = periodStart(period);
-  const { data: existing, error: readError } = await db.from('ai_ranking_snapshots').select('id,data').eq('period', period).eq('period_start', start).maybeSingle();
-  if (readError) throw readError;
-  // Older snapshots covered a smaller universe; replace them once with a full ranking.
-  if (existing && (existing.data as { version?: number })?.version === RANKING_VERSION && validTopTen((existing.data as { picks: RankedPick[] }).picks)) return { status: 'cached' };
-  const { data: job } = await db.from('ai_ranking_job').select('*').eq('id', 'rankings').maybeSingle();
-  if (job?.paused) return { status: 'paused', message: job.reason };
-  const { data: locked, error: lockError } = await db.rpc('acquire_ai_ranking_lease');
-  if (lockError) throw lockError;
-  if (!locked) return { status: 'busy' };
-  try {
-    const apiKey = process.env['LOVABLE_API_KEY'];
-    const marketKey = process.env['TWELVE_DATA_API_KEY'];
-    if (!apiKey || !marketKey) throw new Error('การเชื่อมต่อ AI หรือข้อมูลตลาดยังไม่พร้อม');
-    const inputs = [];
-    // Sequential requests stay within the market provider's shared rate budget.
-    // One batch request; symbols the provider rejects (e.g. rate limit) get a null price instead of a guess.
-    type Q = { close?: string; datetime?: string; percent_change?: string; status?: string };
-    // Provider allows ~8 quote credits per minute: fetch in chunks of 7, one minute apart.
-    const batch: Record<string, Q> = {};
-    for (let i = 0; i < universe.length; i += 7) {
-      if (i) await new Promise(r => setTimeout(r, 62_000));
-      const chunk = universe.slice(i, i + 7).map(u => u.symbol);
-      try {
-        const response = await fetch(`https://api.twelvedata.com/quote?symbol=${chunk.join(',')}&apikey=${encodeURIComponent(marketKey)}`, { ...(signal ? { signal } : {}) });
-        const json = response.ok ? await response.json() as Record<string, Q> & Q : {};
-        const first = chunk[0];
-        Object.assign(batch, chunk.length === 1 && first ? { [first]: json } : json);
-      } catch { /* Quotes stay unavailable. */ }
-    }
-    for (const item of universe) {
-      const q = batch[item.symbol] ?? {};
-      const price = Number(q.close);
-      inputs.push({ ...item, price: q.status !== 'error' && Number.isFinite(price) && price > 0 ? price : null, priceDate: q.datetime || '', change: q.percent_change ?? null });
-    }
-    const run = createLovableAiGatewayRunIdFetch();
-    const provider = createOpenAI({ baseURL: 'https://ai.gateway.lovable.dev/v1', apiKey, headers: { 'Lovable-API-Key': apiKey, 'X-Lovable-AIG-SDK': 'vercel-ai-sdk' }, fetch: run.fetch });
-    let upstreamError: unknown;
-    const result = streamText({
-      model: provider.responses('openai/gpt-6-astra'), maxRetries: 0, ...(signal ? { abortSignal: signal } : {}),
-      output: Output.object({ schema }),
-      providerOptions: { openai: { forceReasoning: true, reasoningEffort: 'low', reasoningSummary: 'auto', store: false, include: ['reasoning.encrypted_content'] } },
-      system: 'You are a cautious investment research analyst for Thai investors. Use only supplied market observations and general business knowledge. Never invent current fundamentals, news, forecasts, fair values or target prices. This is an app-universe qualitative research shortlist, not personalized advice or a probability of returns. Rank EVERY symbol in the supplied universe exactly once (no omissions, no additions). sampleRatios are illustrative reference values, not verified current fundamentals; use them only as rough context and keep valuation confidence modest. Score each dimension 0-100: business quality 35%, valuation evidence 25%, momentum evidence 20%, resilience 20%. Missing valuation/technical evidence must reduce dimension score and confidence, not be guessed. Confidence 0-100 is subjective evidence strength, not probability. Reasons and cautions must be concise Thai, at most two sentences each. Risk levels are relative, not guarantees. Explain missing evidence in caution. Do not claim daily/weekly/monthly returns. Daily/weekly/monthly are snapshot frequencies, not forecast horizons.',
-      prompt: JSON.stringify({ analysisDate: new Date().toISOString(), period, universe: inputs.map(i => ({ ...i, sampleRatios: sampleRatios(i.symbol) })), evidenceLimitations: 'Quotes plus illustrative sample ratios. No verified fundamentals, historical series, analyst targets or news. No target or upside can be computed.' }),
-      onError: ({ error }) => { upstreamError = error; },
-    });
-    let output: z.infer<typeof schema>;
-    try { output = await result.output; } catch (error) {
-      if (upstreamError) throw upstreamError;
-      if (!NoObjectGeneratedError.isInstance(error)) throw error;
-      try { output = schema.parse(JSON.parse(error.text || '')); } catch { throw new Error('AI ส่งผลการวิเคราะห์ไม่ครบถ้วน จึงยังไม่เผยแพร่อันดับ'); }
-    }
-    const seen = new Set<string>();
-    const clamp = (v: number) => Math.round(Math.max(0, Math.min(100, v)));
-    const picks: RankedPick[] = [];
-    for (const raw of output.picks) {
-      const item = inputs.find(x => x.symbol === raw.symbol);
-      if (!item || seen.has(item.symbol)) continue;
-      seen.add(item.symbol);
-      const quality = clamp(raw.quality), value = clamp(raw.value), momentum = clamp(raw.momentum), resilience = clamp(raw.resilience);
-      picks.push({ ...raw, ...item, quality, value, momentum, resilience, confidence: Math.min(60, clamp(raw.confidence)), reason: raw.reason.slice(0, 500), caution: raw.caution.slice(0, 500), score: calculateScore(quality, value, momentum, resilience), target: null, upside: null });
-    }
-    if (picks.length !== universe.length) throw new Error(`AI ส่งอันดับไม่ครบ ${universe.length} รายการ จึงยังไม่เผยแพร่ผล`);
-    picks.sort((a, b) => b.score - a.score);
-    const shortlist = picks.slice(0, PICK_COUNT);
-    if (!validTopTen(shortlist, universe.map(item => item.symbol))) throw new Error('Cannot publish an incomplete Top 10');
-    const data = JSON.parse(JSON.stringify({ version: RANKING_VERSION, picks: shortlist, basis: 'Top 10 selected from the limited KhitHoon research universe, not a whole-market screen. Twelve Data quotes where available + illustrative sample ratios + AI qualitative assessment; no verified fundamentals, history, news or targets. Confidence capped at 60/100 for limited evidence.' }));
-    const { error } = existing
-      ? await db.from('ai_ranking_snapshots').update({ data, analyzed_at: new Date().toISOString() }).eq('id', existing.id)
-      : await db.from('ai_ranking_snapshots').insert({ period, period_start: start, data });
-    if (error) throw error;
-    return { status: 'created' };
-  } catch (error) {
-    const status = APICallError.isInstance(error) ? error.statusCode : 500;
-    let message = error instanceof Error ? error.message : 'ไม่สามารถวิเคราะห์ได้';
-    if (APICallError.isInstance(error) && error.responseBody) {
-      try { const body = JSON.parse(error.responseBody); message = body.message || body.error?.message || message; } catch { /* Keep safe SDK message. */ }
-    }
-    // Credit, policy and provider denials stay paused across invocations; no automated probes.
-    if (status === 402 || status === 403 || status === 404 || status === 401) {
-      await db.from('ai_ranking_job').update({ paused: true, reason: message.slice(0, 1000), status_code: status }).eq('id', 'rankings');
-    }
-    return { status: 'error', code: status, message };
-  } finally {
-    await db.from('ai_ranking_job').update({ lease_until: null }).eq('id', 'rankings');
-  }
+const localized=z.object({reason:z.string().max(500),caution:z.string().max(500)}).strict();
+const schema=z.object({picks:z.array(z.object({symbol:z.string(),quality:z.number(),value:z.number(),momentum:z.number(),resilience:z.number(),confidence:z.number(),risk:z.enum(['Low Risk','Medium Risk','High Risk']),translations:z.object({en:localized,th:localized,ko:localized,zh:localized,ja:localized}).strict()}).strict())}).strict();
+const obj=(v:unknown):Record<string,unknown>=>typeof v==='object'&&v!==null?v as Record<string,unknown>:{};
+async function source(endpoint:string,key:string,symbols:string,signal?:AbortSignal){
+ const r=await fetch(`https://api.twelvedata.com/${endpoint}&symbol=${encodeURIComponent(symbols)}&apikey=${encodeURIComponent(key)}`,{signal:signal??AbortSignal.timeout(20000)});if(!r.ok)return {};return obj(await r.json());
+}
+export async function generateRanking(period:Period,signal?:AbortSignal){
+ const {supabaseAdmin:db}=await import('@/integrations/supabase/client.server');
+ const start=periodStart(period);
+ const {data:existing,error:readError}=await db.from('ai_ranking_snapshots').select('id,data').eq('period',period).eq('period_start',start).maybeSingle();
+ if(readError)throw readError;
+ const old=obj(existing?.data);
+ if(old['version']===RANKING_VERSION&&Array.isArray(old['picks'])&&validTopTen(old['picks']))return {status:'cached'};
+ const {data:job}=await db.from('ai_ranking_job').select('*').eq('id','rankings').maybeSingle();
+ if(job?.paused)return {status:'paused',message:job.reason};
+ const {data:locked,error:lockError}=await db.rpc('acquire_ai_ranking_lease');if(lockError)throw lockError;if(!locked)return {status:'busy'};
+ try{
+  const key=process.env['TWELVE_DATA_API_KEY'];if(!key)return {status:'unavailable',message:'Market provider is not configured'};
+  const {data:other,error:otherError}=await db.from('ai_ranking_snapshots').select('period,data,period_start').neq('period',period).order('analyzed_at',{ascending:false}).limit(30);if(otherError)throw otherError;
+  const excluded=(other??[]).flatMap(row=>{const p=obj(row.data);return p['version']===RANKING_VERSION&&row.period_start===periodStart(row.period as Period)&&Array.isArray(p['picks'])?(p['picks'] as RankedPick[]).map(x=>x.symbol):[];});
+  const symbols=universe.map(x=>x.symbol).join(',');
+  // Bounded batched requests. No per-symbol timers or repeated AI calls; plan denials stop before inference.
+  const quotes=await source('quote?format=JSON',key,symbols,signal);
+  const priced=universe.filter(u=>{const q=obj(quotes[u.symbol]);return q['status']!=='error'&&Number(q['close'])>0&&typeof q['datetime']==='string';});
+  if(priced.length<30)return {status:'unavailable',message:`Verified quote coverage ${priced.length}/${universe.length}. No AI call was made.`};
+  const evidence=period==='daily'?await source('time_series?interval=1day&outputsize=22',key,symbols,signal):period==='monthly'?await source('statistics?format=JSON',key,symbols,signal):await source('earnings?outputsize=4',key,symbols,signal);
+  const inputs=priced.flatMap(u=>{
+   const q=obj(quotes[u.symbol]),e=obj(evidence[u.symbol]);const values=e['values'];const statistics=obj(e['statistics']);
+   const complete=period==='daily'?Array.isArray(values)&&values.length>=20:period==='monthly'?Object.keys(obj(statistics['financials'])).length>0&&Object.keys(obj(statistics['dividends_and_splits'])).length>0:Array.isArray(e['earnings'])&&e['earnings'].length>0;
+   if(!complete||excluded.includes(u.symbol))return [];return [{...u,price:Number(q['close']),priceDate:String(q['datetime']),observations:period==='monthly'?statistics:e}];
+  });
+  if(inputs.length<10)return {status:'unavailable',message:`Insufficient verified ${periodCriteria[period].title} evidence. No AI call was made.`};
+  const stream=await streamResponse({model:'openai/gpt-6-astra',reasoning:{effort:'low',summary:'auto'},include:['reasoning.encrypted_content'],text:{format:{type:'json_object'}},
+   instructions:`Cautious stock research analyst. Rank every supplied symbol once. Return JSON with picks: symbol, quality, value, momentum, resilience, confidence, risk (Low Risk/Medium Risk/High Risk), translations {en,th,ko,zh,ja} each {reason,caution}. Scores 0-100. Period ${period}: ${periodCriteria[period].title}. Daily momentum uses supplied historical price and volume; weekly value measures sector rotation and dated catalysts; monthly value measures dividend sustainability and quality uses financial evidence. Do not invent missing facts, institutional holders, news, targets or upside. Explain evidence limitations; confidence <=60. Concise faithful reasons and cautions in all five languages. This is research, not personal advice.`,
+   input:JSON.stringify({request:'Return JSON.',date:new Date().toISOString(),period,criteria:periodCriteria[period],inputs})
+  },{maxRetries:0,...(signal?{signal}:{})});
+  let text='';for await(const event of stream){if(event.type==='response.output_text.delta')text+=event.delta;}
+  const output=schema.parse(JSON.parse(text));const seen=new Set<string>();
+  const picks:RankedPick[]=output.picks.flatMap(raw=>{const item=inputs.find(x=>x.symbol===raw.symbol);if(!item||seen.has(raw.symbol))return [];seen.add(raw.symbol);const clamp=(v:number)=>Math.round(Math.max(0,Math.min(100,v)));return [{...raw,symbol:item.symbol,name:item.name,kind:item.kind,price:item.price,priceDate:item.priceDate,quality:clamp(raw.quality),value:clamp(raw.value),momentum:clamp(raw.momentum),resilience:clamp(raw.resilience),confidence:Math.min(60,clamp(raw.confidence)),score:periodScore(period,raw.quality,raw.value,raw.momentum,raw.resilience),reason:raw.translations.th.reason,caution:raw.translations.th.caution,target:null,upside:null}];});
+  if(picks.length!==inputs.length)throw new Error('Incomplete ranking response; nothing published');
+  const shortlist=distinctShortlist(picks,excluded);if(!validTopTen(shortlist,universe.map(u=>u.symbol)))throw new Error('Incomplete or overlapping shortlist');
+  const data=JSON.parse(JSON.stringify({version:RANKING_VERSION,universeSize:universe.length,picks:shortlist,basis:`${periodCriteria[period].title}; verified provider observations; ${inputs.length} eligible candidates; symbols excluded from other current-period lists. Missing coverage is not guessed.`}));
+  const {error}=existing?await db.from('ai_ranking_snapshots').update({data,analyzed_at:new Date().toISOString()}).eq('id',existing.id):await db.from('ai_ranking_snapshots').insert({period,period_start:start,data});if(error)throw error;return {status:'created'};
+ }catch(error){const status=error instanceof GatewayError?error.httpStatus??500:500;const message=error instanceof Error?error.message:'Analysis unavailable';if([401,402,403,404].includes(status))await db.from('ai_ranking_job').update({paused:true,reason:message.slice(0,1000),status_code:status}).eq('id','rankings');return {status:'error',code:status,message};
+ }finally{await db.from('ai_ranking_job').update({lease_until:null}).eq('id','rankings');}
 }
